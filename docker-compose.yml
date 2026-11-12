@@ -1,0 +1,30 @@
+# Infrastructure for THREE LINES AI HQ. The backend and frontend run on the host.
+#   docker compose up -d        (from the ai-hq folder; reads POSTGRES_PASSWORD from .env)
+name: aihq
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: aihq-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aihq
+      POSTGRES_DB: aihq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/setup_env.py first}
+    ports:
+      # Bound to this computer only; not reachable from the network.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - aihq_pgdata:/var/lib/postgresql/data
+      - ./infra/postgres-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aihq -d aihq"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # Keeps PostgreSQL modest on an 8 GB machine.
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=40"]
+    mem_limit: 512m
+
+volumes:
+  aihq_pgdata:
