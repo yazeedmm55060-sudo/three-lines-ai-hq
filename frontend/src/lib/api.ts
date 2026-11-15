@@ -1,6 +1,9 @@
 // Thin client for the FastAPI backend. The session lives in an httpOnly cookie, so
 // every request is sent with credentials and no token ever touches JavaScript.
 
+import { currentLang } from "./format";
+import { toArabic } from "./i18n";
+
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 export const WS_URL = API_URL.replace(/^http/, "ws") + "/ws";
 
@@ -86,6 +89,8 @@ export const api = {
   },
 };
 
+/** The error's message in the interface language (the backend answers in English). */
 export function errorMessage(e: unknown): string {
-  return e instanceof Error ? e.message : "Something went wrong.";
+  const message = e instanceof Error ? e.message : "Something went wrong.";
+  return currentLang() === "ar" ? toArabic(message) : message;
 }

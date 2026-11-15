@@ -595,3 +595,19 @@ def test_dashboard_and_task_listing(client):
     assert "instructions" in one and "tool_calls" in one
     act = client.get("/api/agents/finance/activity").json()
     assert act["tasks"] and any(c["tool_name"] == "finance_summary" for c in act["tool_calls"])
+
+
+def test_the_same_change_proposed_twice_is_one_approval(client, scripted):
+    def finance(chat):
+        n = len(chat.tool_results)
+        if n < 2:
+            return _propose()  # the model files the same change twice
+        return report("Queued once.")
+
+    scripted(simple_handler({"plan": lambda chat: plan(("t1", "finance", [])), "finance": finance}))
+    wf = wait_for_workflow(client, start_request(client, "extend the due date"))
+    assert wf["status"] == "completed"
+    pending = [a for a in client.get("/api/approvals?status=pending").json()["approvals"]
+               if a["workflow_id"] == wf["id"]]
+    assert len(pending) == 1
+    assert len(wf["tasks"][0]["validation"]["approvals"]) == 1

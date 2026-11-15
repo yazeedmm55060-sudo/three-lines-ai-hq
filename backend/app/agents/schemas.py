@@ -90,7 +90,7 @@ class AgentTaskInput(BaseModel):
 class PlannedTask(BaseModel):
     key: str = Field(pattern=r"^[a-z0-9_]{1,24}$", description="Short unique id, e.g. t1")
     agent: str = Field(description="Key of the specialist agent that should do this task.")
-    title: str = Field(max_length=200)
+    title: str = Field(max_length=200, description="Short title shown to the user, in the language of the user's request.")
     instructions: str = Field(description="Self-contained brief: what to find out and what to return.")
     depends_on: list[str] = Field(
         default_factory=list, description="Keys of tasks whose results this task needs first."
@@ -98,7 +98,10 @@ class PlannedTask(BaseModel):
 
 
 class Plan(BaseModel):
-    reasoning: str = Field(description="One or two sentences on why this decomposition.")
+    reasoning: str = Field(
+        description="One or two sentences on why this decomposition, shown to the user: write them in the "
+        "language of the user's request."
+    )
     subtasks: list[PlannedTask] = Field(default_factory=list)
     direct_response: str | None = Field(
         default=None,

@@ -155,6 +155,31 @@ async def record_tool_call(
         await db.commit()
 
 
+async def find_pending_approval(
+    *, workflow_id: uuid.UUID, agent_key: str, action_type: str, payload: dict, title: str
+) -> uuid.UUID | None:
+    """A pending approval this agent already filed in this workflow for the same change.
+
+    Agents sometimes call `propose_action` twice for one change, and a retried task runs
+    again from the start; without this the approver would see the same request several times.
+    A change is identified by its payload; a sensitive change (no payload) also by its title."""
+    async with get_sessionmaker()() as db:
+        rows = (
+            await db.execute(
+                select(Approval).where(
+                    Approval.workflow_id == workflow_id,
+                    Approval.requested_by_agent == agent_key,
+                    Approval.action_type == action_type,
+                    Approval.status == "pending",
+                )
+            )
+        ).scalars().all()
+        for row in rows:
+            if row.payload == payload and (payload or row.title == title[:300]):
+                return row.id
+    return None
+
+
 async def create_approval(
     *,
     workflow_id: uuid.UUID,

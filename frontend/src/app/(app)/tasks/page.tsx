@@ -129,7 +129,7 @@ function Tasks() {
                       {row.error && <div className="truncate text-[11px] text-bad">{t(row.error)}</div>}
                     </td>
                     <td className="whitespace-nowrap">
-                      {row.origin === "agent_request" ? <span className="inline-flex items-center gap-1 text-cyan"><GitBranch className="size-3" />{t(agentLabel(row.requested_by))}</span> : "CEO"}
+                      {row.origin === "agent_request" ? <span className="inline-flex items-center gap-1 text-cyan"><GitBranch className="size-3" />{t(agentLabel(row.requested_by))}</span> : t("CEO")}
                     </td>
                     <td className="max-w-[260px]">
                       <Link href={`/workflows?id=${row.workflow_id}`} onClick={(e) => e.stopPropagation()} className="block truncate text-muted hover:text-accent" dir="auto">{row.workflow_request}</Link>

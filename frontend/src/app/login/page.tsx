@@ -46,10 +46,9 @@ export default function LoginPage() {
       <LanguageToggle className="absolute end-5 top-5" />
       <div className="w-full max-w-[420px]">
         <div className="mb-7 flex flex-col items-center text-center">
-          <div className="mb-4 flex size-14 flex-col items-center justify-center gap-1 rounded-2xl border border-accent/40 bg-accent/10 shadow-glow" aria-hidden>
-            <span className="h-[3px] w-6 rounded bg-accent" />
-            <span className="h-[3px] w-6 rounded bg-cyan" />
-            <span className="h-[3px] w-6 rounded bg-violet" />
+          <div className="mb-5 flex size-28 items-center justify-center rounded-[28px] bg-white p-3 shadow-[0_0_40px_rgba(56,140,220,0.5)] ring-1 ring-sky-400/40">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt={t("THREE LINES")} className="size-full object-contain" />
           </div>
           <h1 className="text-xl font-semibold tracking-[0.12em]">{t("THREE LINES AI HQ")}</h1>
           <p className="mt-1 text-sm text-muted">{t(setup ? "Create the first administrator account" : "Sign in to the command center")}</p>

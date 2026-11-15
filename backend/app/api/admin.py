@@ -134,6 +134,9 @@ async def update_user(user_id: uuid.UUID, body: UserPatch, request: Request, db:
         raise HTTPException(404, "User not found.")
     changes = body.model_dump(exclude_unset=True)
     demoting = (changes.get("role") not in (None, "admin")) or changes.get("is_active") is False
+    if user.id == admin.id and demoting:
+        # One click would sign the administrator out of everything they are using right now.
+        raise HTTPException(409, "You cannot disable your own account or remove your own admin role.")
     if user.role == "admin" and demoting:
         admins = (
             await db.execute(select(func.count()).select_from(User).where(User.role == "admin", User.is_active.is_(True)))

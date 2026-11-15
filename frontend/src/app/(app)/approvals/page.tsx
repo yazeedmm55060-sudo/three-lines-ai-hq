@@ -120,7 +120,7 @@ export default function ApprovalsPage() {
               <Card key={a.id} className="flex flex-col p-5" glow={a.status === "pending"}>
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <StatusPill status={a.status} />
-                  <Badge tone={a.risk === "high" ? "bad" : a.risk === "medium" ? "warn" : "muted"}>{a.risk} {t("risk")}</Badge>
+                  <Badge tone={a.risk === "high" ? "bad" : a.risk === "medium" ? "warn" : "muted"}>{t(`${a.risk} risk`)}</Badge>
                   <Badge>{t(titleCase(a.action_type))}</Badge>
                   <span className="ms-auto text-[11px] text-muted">{timeAgo(a.created_at)}</span>
                 </div>

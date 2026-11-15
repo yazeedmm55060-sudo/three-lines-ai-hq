@@ -72,7 +72,7 @@ export function ReportView({ report, validation }: { report: AgentReport; valida
           <Badge tone="ok">{validation.counts.verified_document} {t("verified")}</Badge>
           <Badge tone="info">{validation.counts.system_data} {t("system data")}</Badge>
           <Badge tone="warn">{validation.counts.assumption} {t("assumptions")}</Badge>
-          {report.confidence && <Badge>{t("Confidence:")}{" "}{report.confidence}</Badge>}
+          {report.confidence && <Badge>{t("Confidence:")}{" "}{t(report.confidence)}</Badge>}
           {validation.downgraded > 0 && (
             <Badge tone="bad" title={t("Claims the agent labelled as verified that had no supporting retrieval; the system downgraded them.")}>
               {validation.downgraded} {t("downgraded")}

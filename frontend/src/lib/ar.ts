@@ -292,6 +292,19 @@ export const AR: Record<string, string> = {
 
   // ---------------------------------------------------------------- command center
   "New conversation": "محادثة جديدة",
+  // Ready-made requests behind the "Ask the ... agent" buttons.
+  "Review our receivables: which overdue invoices matter most, and what should we do about them?":
+    "راجع الذمم المدينة: أي الفواتير المتأخرة أهم، وماذا نفعل بشأنها؟",
+  "Summarise our workforce: headcount by department, recent hires and anything that needs attention.":
+    "لخّص وضع الموظفين: العدد في كل قسم، والتعيينات الأخيرة، وأي شيء يحتاج انتباهاً.",
+  "Review our uploaded contracts: list termination rights, payment terms and any clause that exposes us to risk. Cite each clause.":
+    "راجع العقود المرفوعة: اذكر حقوق الإنهاء وشروط الدفع وأي بند يعرّضنا لخطر، مع الاستشهاد بكل بند.",
+  // Kinds of agent-to-agent messages (event stream).
+  "assign": "تكليف",
+  "report": "تقرير",
+  "request": "استشارة",
+  "response": "رد",
+  "executive": "تنفيذي",
   "Conversation archived.": "أُرشفت المحادثة.",
   "Cancellation requested.": "طُلب الإلغاء.",
   "Give the CEO agent a task and watch it plan, delegate and consolidate in real time.":
@@ -650,6 +663,8 @@ export const AR: Record<string, string> = {
   "{a} consults": "{a} استشارات",
   "{a} task · {b} failed": "{a} مهمة · {b} فاشلة",
   "{a} tasks · {b} failed": "{a} مهام · {b} فاشلة",
+  "{a} consult · {b} failed": "{a} استشارة · {b} فاشلة",
+  "{a} consults · {b} failed": "{a} استشارات · {b} فاشلة",
 
   // ---------------------------------------------------------------- odoo
   "Switched to the live Odoo server.": "تم التحويل إلى خادم Odoo الحقيقي.",
@@ -942,6 +957,37 @@ export const AR: Record<string, string> = {
   "low": "منخفضة",
   "medium": "متوسطة",
   "high": "عالية",
+  "timed_out": "انتهت المهلة",
+  // Error messages from the backend.
+  "Something went wrong.": "حدث خطأ غير متوقع.",
+  "Approval request not found.": "طلب الموافقة غير موجود.",
+  "Conversation not found.": "المحادثة غير موجودة.",
+  "Document not found.": "المستند غير موجود.",
+  "Password is too long.": "كلمة المرور طويلة جداً.",
+  "Report not found.": "التقرير غير موجود.",
+  "Task not found.": "المهمة غير موجودة.",
+  "The CEO agent cannot be disabled; it receives every request.": "لا يمكن تعطيل الوكيل التنفيذي؛ فهو يستقبل كل الطلبات.",
+  "The document is already being processed.": "المستند قيد المعالجة بالفعل.",
+  "The file is empty.": "الملف فارغ.",
+  "The message is empty.": "الرسالة فارغة.",
+  "The stored file is missing; upload it again.": "الملف المخزّن مفقود؛ ارفعه مرة أخرى.",
+  "This is the last active administrator; it cannot be demoted or disabled.": "هذا آخر مدير نشط؛ لا يمكن تعطيله أو تخفيض صلاحيته.",
+  "Too many workflows are running. Wait for one to finish.": "يوجد عدد كبير من الطلبات قيد التشغيل. انتظر حتى ينتهي أحدها.",
+  "Unknown Odoo resource.": "مورد Odoo غير معروف.",
+  "Unknown agent.": "وكيل غير معروف.",
+  "Unknown provider.": "مزوّد غير معروف.",
+  "User not found.": "المستخدم غير موجود.",
+  "Workflow not found.": "سير العمل غير موجود.",
+  "You cannot disable your own account or remove your own admin role.": "لا يمكنك تعطيل حسابك أو إزالة صلاحية المدير عن نفسك.",
+  "This action needs the {a} role.": "هذا الإجراء يحتاج صلاحية {a}.",
+  "The file content is not a real .{a} file.": "محتوى الملف ليس ملف .{a} حقيقياً.",
+  "The file is larger than {a} MB.": "الملف أكبر من {a} ميغابايت.",
+  "The workflow is already {a}.": "سير العمل {a} بالفعل.",
+  "This exact file is already in the document centre as '{a}'.": "هذا الملف نفسه موجود في مركز المستندات باسم «{a}».",
+  "This request was already {a}.": "تم البت في هذا الطلب بالفعل ({a}).",
+  "Sign-in": "تسجيل الدخول",
+  "Approvals": "الموافقات",
+  "AI providers": "مزوّدو الذكاء الاصطناعي",
   "Claims the agent labelled as verified that had no supporting retrieval; the system downgraded them.": "معلومات وسمها الوكيل كموثّقة دون مصدر مسترجع، فخفّضها النظام.",
   "downgraded": "خُفّضت",
   "Validation notes": "ملاحظات التحقق",

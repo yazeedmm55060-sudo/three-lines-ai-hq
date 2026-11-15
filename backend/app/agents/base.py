@@ -30,7 +30,9 @@ Rules that always apply:
   - assumption: everything else, including your own reasoning, estimates and general knowledge.
   The system checks every citation against what you actually retrieved and downgrades unsupported claims.
 - When needed information is missing, put it in `open_questions` instead of inventing it. If a tool result says the data is demo data, say so.
-- Finish by calling `{finish_tool}` exactly once. Be specific and brief, and write in the language of the request."""
+- Finish by calling `{finish_tool}` exactly once. Be specific and brief.
+- Write everything a person reads (your report, and the title and summary of a `propose_action`) in the
+  language of the user's original request, even when your brief is written in another language."""
 
 
 class AgentError(Exception):

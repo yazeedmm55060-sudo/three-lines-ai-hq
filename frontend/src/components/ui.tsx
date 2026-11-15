@@ -3,7 +3,24 @@
 // Design-system primitives shared by every page.
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CircleAlert, CircleCheck, Info, Languages, LoaderCircle, TriangleAlert, X } from "lucide-react";
+import {
+  Bot,
+  ChartLine,
+  CircleAlert,
+  CircleCheck,
+  Crown,
+  FileText,
+  Info,
+  Languages,
+  LoaderCircle,
+  Scale,
+  Settings2,
+  TriangleAlert,
+  User,
+  Users,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import {
   createContext,
   useCallback,
@@ -233,8 +250,24 @@ export function BasisBadge({ basis }: { basis: Basis }) {
   );
 }
 
+// One icon per agent: first letters do not work in Arabic, where most names start with "ال" or "وكيل".
+const AGENT_ICONS: Record<string, LucideIcon> = {
+  user: User,
+  ceo: Crown,
+  finance: ChartLine,
+  hr: Users,
+  legal: Scale,
+  documents: FileText,
+  operations: Settings2,
+  system: Bot,
+};
+
+export function AgentIcon({ agent, size }: { agent: string; size: number }) {
+  const Icon = AGENT_ICONS[agent] ?? Bot;
+  return <Icon size={size} strokeWidth={2} aria-hidden />;
+}
+
 export function AgentAvatar({ agent, size = 32, active }: { agent: string; size?: number; active?: boolean }) {
-  const { t } = useT();
   const color = agentColor(agent);
   return (
     <span
@@ -250,7 +283,7 @@ export function AgentAvatar({ agent, size = 32, active }: { agent: string; size?
       }}
       aria-hidden
     >
-      {t(agentLabel(agent)).slice(0, 1)}
+      <AgentIcon agent={agent} size={Math.round(size * 0.5)} />
       {active && <span className="live-dot absolute -end-0.5 -top-0.5 size-2 rounded-full bg-ok" />}
     </span>
   );

@@ -9,7 +9,7 @@ import { motion } from "framer-motion";
 import { useMemo } from "react";
 import { agentColor, agentLabel } from "@/lib/agents";
 import { AGENT_ORDER, nodePosition, type GraphEdge } from "@/lib/graph";
-import { cx } from "./ui";
+import { AgentIcon, cx } from "./ui";
 import { useT } from "@/lib/i18n";
 
 export interface GraphAgent {
@@ -57,7 +57,7 @@ function AgentNode({ data }: NodeProps<Node<AgentNodeData>>) {
             className="flex size-8 shrink-0 items-center justify-center rounded-xl text-sm font-semibold"
             style={{ color, background: `${color}22`, border: `1px solid ${color}55` }}
           >
-            {t(agentLabel(data.agent)).slice(0, 1)}
+            <AgentIcon agent={data.agent} size={16} />
           </span>
           <div className="min-w-0 leading-tight">
             <div className="truncate text-[13px] font-semibold text-fg">{t(data.name)}</div>
@@ -154,7 +154,7 @@ export function NetworkGraph({
       const peer = e.source !== "ceo" && e.source !== "user";
       const hot = Boolean(pulses[e.id]) || e.running > 0;
       const color = e.kind === "assignment" ? "#7c8cff" : "#38d6ee";
-      const label = `${e.count} ${peer ? (e.count === 1 ? "consult" : "consults") : e.count === 1 ? "task" : "tasks"}${e.failed ? ` · ${e.failed} failed` : ""}`;
+      const label = t(`${e.count} ${peer ? (e.count === 1 ? "consult" : "consults") : e.count === 1 ? "task" : "tasks"}${e.failed ? ` · ${e.failed} failed` : ""}`);
       out.push({
         id: e.id,
         source: e.source,
@@ -177,7 +177,7 @@ export function NetworkGraph({
       });
     }
     return out;
-  }, [edges, pulses, showUser]);
+  }, [edges, pulses, showUser, t]);
 
   return (
     <div style={{ height }} className="relative w-full" dir="ltr">

@@ -70,7 +70,7 @@ export default function DashboardPage() {
     setSending(true);
     setSendError(null);
     try {
-      const conv = await api.post<Conversation>("/api/conversations", { title: t("New conversation") });
+      const conv = await api.post<Conversation>("/api/conversations", { title: "New conversation" });
       await api.post(`/api/conversations/${conv.id}/messages`, { content });
       router.push(`/command?c=${conv.id}`);
     } catch (e) {

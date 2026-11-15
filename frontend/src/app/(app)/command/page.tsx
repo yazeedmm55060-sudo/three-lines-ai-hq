@@ -99,7 +99,7 @@ function CommandCenter() {
     try {
       let id = selected;
       if (!id) {
-        const conv = await api.post<Conversation>("/api/conversations", { title: t("New conversation") });
+        const conv = await api.post<Conversation>("/api/conversations", { title: "New conversation" });
         id = conv.id;
       }
       await api.post(`/api/conversations/${id}/messages`, { content });
@@ -116,7 +116,7 @@ function CommandCenter() {
 
   async function newConversation() {
     try {
-      const conv = await api.post<Conversation>("/api/conversations", { title: t("New conversation") });
+      const conv = await api.post<Conversation>("/api/conversations", { title: "New conversation" });
       conversations.reload();
       router.replace(`/command?c=${conv.id}`);
     } catch (e) {
@@ -379,7 +379,7 @@ function DelegationPanel({
                         <AgentChip agent={e.sender ?? ""} />
                         <span className="text-muted">→</span>
                         <AgentChip agent={e.recipient ?? ""} />
-                        <Badge>{e.kind}</Badge>
+                        <Badge>{t(e.kind)}</Badge>
                         <span className="ms-auto text-[10.5px] text-muted">{clock(e.ts)}</span>
                       </div>
                       <p className="mt-1 line-clamp-2 text-muted" dir="auto">{e.text}</p>

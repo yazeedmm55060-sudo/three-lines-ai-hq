@@ -21,6 +21,9 @@ router = APIRouter(prefix="/api/conversations", tags=["conversations"])
 MAX_CONCURRENT_WORKFLOWS = 4
 
 
+DEFAULT_TITLES = {"New conversation", "محادثة جديدة"}
+
+
 class ConversationCreate(BaseModel):
     title: str = Field(default="New conversation", min_length=1, max_length=200)
 
@@ -131,7 +134,8 @@ async def send_message(conversation_id: uuid.UUID, body: MessageCreate, request:
     message = Message(conversation_id=conv.id, role="user", sender=user.username, content=content)
     workflow = Workflow(conversation_id=conv.id, user_id=user.id, request=content, status="pending")
     db.add_all([message, workflow])
-    if conv.title == "New conversation":
+    # The default title, in either interface language, is replaced by the first request.
+    if conv.title in DEFAULT_TITLES:
         conv.title = content.splitlines()[0][:80]
     await db.flush()
     message.workflow_id = workflow.id

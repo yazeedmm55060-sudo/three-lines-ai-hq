@@ -37,8 +37,10 @@ export function SourceBadge({ source }: { source?: string | null }) {
 
 /** Opens the Command Center with a draft the user can edit before sending. Nothing is sent automatically. */
 export function AskAgent({ agent, prompt, label }: { agent: string; prompt: string; label: string }) {
+  const { t } = useT();
+  // The prompt lands in the command box, so it goes in the interface language like everything else.
   return (
-    <Link href={`/command?prompt=${encodeURIComponent(prompt)}`}>
+    <Link href={`/command?prompt=${encodeURIComponent(t(prompt))}`}>
       <Button icon={<AgentAvatar agent={agent} size={20} />}>
         <MessageSquare className="size-3.5" /> {label}
       </Button>
@@ -131,6 +133,8 @@ export function OdooRecords({ resource, pageSize = 25 }: { resource: string; pag
   const data = useApi<{ total: number; mode: string; records: Record<string, any>[] }>(`/api/odoo/${resource}?${qs}`);
   const columns = ODOO_COLUMNS[resource] ?? [];
   const rows = data.data?.records ?? [];
+  // `total` counts the whole resource, so it only bounds paging when no search filters the rows.
+  const atEnd = rows.length < pageSize || (!search && data.data !== null && offset + rows.length >= data.data.total);
 
   return (
     <div>
@@ -161,7 +165,7 @@ export function OdooRecords({ resource, pageSize = 25 }: { resource: string; pag
         <span className="num">{rows.length ? `${offset + 1}–${offset + rows.length}` : "0"}{t(search ? " (filtered)" : "")}</span>
         <div className="flex gap-2">
           <Button size="sm" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - pageSize))}>{t("Previous")}</Button>
-          <Button size="sm" disabled={rows.length < pageSize} onClick={() => setOffset(offset + pageSize)}>{t("Next")}</Button>
+          <Button size="sm" disabled={atEnd} onClick={() => setOffset(offset + pageSize)}>{t("Next")}</Button>
         </div>
       </div>
     </div>

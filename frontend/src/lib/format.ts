@@ -47,6 +47,11 @@ export function setFormatLang(lang: "ar" | "en"): void {
   fmtLang = lang;
 }
 
+/** The interface language, for code outside React components (error messages). */
+export function currentLang(): "ar" | "en" {
+  return fmtLang;
+}
+
 export function timeAgo(iso: string | null | undefined, now = Date.now()): string {
   if (!iso) return "–";
   const t = Date.parse(iso);
@@ -64,7 +69,13 @@ export function dateTime(iso: string | null | undefined): string {
   if (!iso) return "–";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "–";
-  return d.toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  // Arabic month names with Western digits, like every other number in the interface.
+  return d.toLocaleString(fmtLang === "ar" ? "ar-u-nu-latn-ca-gregory" : "en-GB", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 export function clock(iso: string | null | undefined): string {

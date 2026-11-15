@@ -142,8 +142,8 @@ function WorkflowView({ id, onChanged }: { id: string; onChanged: () => void }) 
         </div>
         <div className="grid grid-cols-2 gap-px border-t border-line/70 bg-line/40 md:grid-cols-4">
           <Cell icon={<Timer className="size-3.5" />} label={t("Duration")} value={duration(elapsed(w.started_at, w.finished_at, now))} />
-          <Cell icon={<Users className="size-3.5" />} label={t("Agent runs")} value={String(w.tasks.length)} sub={agents.length ? `${agents.length} agent${agents.length > 1 ? "s" : ""}` : "CEO only"} />
-          <Cell icon={<Coins className="size-3.5" />} label={t("Tokens in")} value={compact(tokensIn)} sub={w.cache_read_tokens ? `${compact(w.cache_read_tokens)} from cache` : undefined} />
+          <Cell icon={<Users className="size-3.5" />} label={t("Agent runs")} value={String(w.tasks.length)} sub={t(agents.length ? `${agents.length} agent${agents.length > 1 ? "s" : ""}` : "CEO only")} />
+          <Cell icon={<Coins className="size-3.5" />} label={t("Tokens in")} value={compact(tokensIn)} sub={w.cache_read_tokens ? t(`${compact(w.cache_read_tokens)} from cache`) : undefined} />
           <Cell icon={<Coins className="size-3.5" />} label={t("Tokens out")} value={compact(tokensOut)} />
         </div>
       </Card>

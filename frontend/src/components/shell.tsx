@@ -76,10 +76,9 @@ function Logo() {
   const { t } = useT();
   return (
     <div className="flex items-center gap-3 px-5 py-5">
-      <div className="flex size-9 flex-col items-center justify-center gap-[3px] rounded-xl border border-accent/40 bg-accent/10" aria-hidden>
-        <span className="h-[2px] w-4 rounded bg-accent" />
-        <span className="h-[2px] w-4 rounded bg-cyan" />
-        <span className="h-[2px] w-4 rounded bg-violet" />
+      <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white p-1.5 shadow-[0_0_18px_rgba(56,140,220,0.45)] ring-1 ring-sky-400/40">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.png" alt={t("THREE LINES")} className="size-full object-contain" />
       </div>
       <div className="leading-tight">
         <div className="text-[13px] font-semibold tracking-[0.14em] text-fg">{t("THREE LINES")}</div>

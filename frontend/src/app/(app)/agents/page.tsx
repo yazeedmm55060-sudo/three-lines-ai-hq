@@ -293,7 +293,7 @@ function AgentDrawer({ agentKey, onClose, onChanged }: { agentKey: string | null
                 <Field label={t("Reasoning effort")} hint={t(`Empty = system default (${options.data?.defaults.effort ?? "…"}).`)}>
                   <select className="input" value={effort} disabled={Boolean(adminOnly)} onChange={(e) => setEffort(e.target.value)}>
                     <option value="">{t("System default")}</option>
-                    {options.data?.efforts.map((x) => <option key={x} value={x}>{x}</option>)}
+                    {options.data?.efforts.map((x) => <option key={x} value={x}>{t(x)}</option>)}
                   </select>
                 </Field>
                 {error && <Notice tone="bad">{error}</Notice>}

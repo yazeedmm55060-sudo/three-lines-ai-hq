@@ -88,7 +88,7 @@ function Network() {
               {workflows.data?.map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.status === "running" ? "● " : ""}
-                  {w.request.slice(0, 60)} ({w.status.replace("_", " ")})
+                  {w.request.slice(0, 60)} ({t(w.status)})
                 </option>
               ))}
             </select>
@@ -167,7 +167,7 @@ function Network() {
                   <li key={e.seq} className="text-[12px]">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <AgentChip agent={e.sender ?? ""} /> <span className="text-muted">→</span> <AgentChip agent={e.recipient ?? ""} />
-                      <Badge>{e.kind}</Badge>
+                      <Badge>{t(e.kind)}</Badge>
                       <span className="ms-auto text-[10.5px] text-muted">{clock(e.ts)}</span>
                     </div>
                     <p className="mt-1 line-clamp-2 text-muted" dir="auto">{e.text}</p>

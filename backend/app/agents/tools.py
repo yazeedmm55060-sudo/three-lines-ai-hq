@@ -260,6 +260,19 @@ async def _propose_action(run: AgentRun, args: ProposeActionArgs) -> dict[str, A
         if args.amount is None or args.amount <= 0:
             raise ToolRefused("A financial transaction proposal needs a positive amount.")
         payload = {"amount": args.amount, "currency": args.currency or "SAR"}
+    existing = await store.find_pending_approval(
+        workflow_id=run.ctx.workflow_id, agent_key=run.agent_key, action_type=args.action_type,
+        payload=payload, title=args.title,
+    )
+    if existing is not None:
+        if str(existing) not in run.approvals:
+            run.approvals.append(str(existing))
+        return {
+            "approval_id": str(existing),
+            "status": "pending",
+            "note": "This change is already waiting for a human decision; no second request was filed. "
+                    "Report it as pending approval.",
+        }
     approval_id = await store.create_approval(
         workflow_id=run.ctx.workflow_id,
         task_id=run.task_id,

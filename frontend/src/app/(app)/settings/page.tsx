@@ -70,8 +70,8 @@ export default function SettingsPage() {
         />
       </div>
       {tab === "system" && <SystemTab isAdmin={isAdmin} />}
-      {tab === "users" && (isAdmin ? <UsersTab me={user} /> : <Notice tone="info">{t("Managing users needs the admin role (you are")}{" "}{user.role}).</Notice>)}
-      {tab === "audit" && (isAdmin ? <AuditTab /> : <Notice tone="info">{t("The audit log is visible to administrators only (you are")}{" "}{user.role}).</Notice>)}
+      {tab === "users" && (isAdmin ? <UsersTab me={user} /> : <Notice tone="info">{t("Managing users needs the admin role (you are")}{" "}{t(user.role)}).</Notice>)}
+      {tab === "audit" && (isAdmin ? <AuditTab /> : <Notice tone="info">{t("The audit log is visible to administrators only (you are")}{" "}{t(user.role)}).</Notice>)}
       {tab === "account" && <AccountTab />}
     </>
   );
@@ -226,7 +226,7 @@ function UsersTab({ me }: { me: User }) {
   async function patch(u: User, body: Record<string, unknown>, okText: string) {
     try {
       await api.patch(`/api/users/${u.id}`, body);
-      toast("ok", okText);
+      toast("ok", t(okText));
       users.reload();
       return true;
     } catch (err) {
@@ -263,7 +263,7 @@ function UsersTab({ me }: { me: User }) {
                     </select>
                   </td>
                   <td>{u.is_active ? <Badge tone="ok">{t("Active")}</Badge> : <Badge tone="bad">{t("Disabled")}</Badge>}</td>
-                  <td className="whitespace-nowrap text-muted">{u.last_login_at ? timeAgo(u.last_login_at) : "never"}</td>
+                  <td className="whitespace-nowrap text-muted">{u.last_login_at ? timeAgo(u.last_login_at) : t("never")}</td>
                   <td className="whitespace-nowrap text-end">
                     <Button size="sm" variant="ghost" icon={<KeyRound className="size-3.5" />} onClick={() => { setNewPassword(""); setError(null); setResetFor(u); }}>{t("Set password")}</Button>
                     <Button size="sm" variant="ghost" onClick={() => void patch(u, { is_active: !u.is_active }, u.is_active ? `${u.username} disabled.` : `${u.username} enabled.`)}>
@@ -328,7 +328,11 @@ function AuditTab() {
   const { t } = useT();
   const [action, setAction] = useState("");
   const audit = useApi<AuditRow[]>(`/api/audit?limit=200${action ? `&action=${action}` : ""}`);
-  const groups = ["auth", "workflow", "approval", "agent", "document", "odoo", "user", "provider", "report", "conversation"];
+  const groups: [string, string][] = [
+    ["auth", "Sign-in"], ["workflow", "Workflows"], ["approval", "Approvals"], ["agent", "Agents"],
+    ["document", "Documents"], ["odoo", "Odoo"], ["user", "Users"], ["provider", "AI providers"],
+    ["report", "Reports"], ["conversation", "Conversations"],
+  ];
   return (
     <Card>
       <CardHeader
@@ -338,7 +342,7 @@ function AuditTab() {
           <div className="flex items-center gap-2">
             <select className="input h-8 w-auto py-0 text-xs" value={action} onChange={(e) => setAction(e.target.value)} aria-label={t("Filter by area")}>
               <option value="">{t("All areas")}</option>
-              {groups.map((g) => <option key={g} value={g}>{g}</option>)}
+              {groups.map(([g, label]) => <option key={g} value={g}>{t(label)}</option>)}
             </select>
             <Button size="sm" icon={<RefreshCw className="size-3.5" />} onClick={audit.reload}>{t("Refresh")}</Button>
           </div>
@@ -403,7 +407,7 @@ function AccountTab() {
         <div className="p-5">
           <KV k={t("Username")}>{user.username}</KV>
           <KV k={t("Full name")}>{user.full_name || "–"}</KV>
-          <KV k={t("Role")}><span className="capitalize">{user.role}</span></KV>
+          <KV k={t("Role")}><span className="capitalize">{t(user.role)}</span></KV>
           <KV k={t("Last sign-in")}>{dateTime(user.last_login_at)}</KV>
           <Button className="mt-4" onClick={() => void logout()}>{t("Sign out")}</Button>
         </div>

@@ -278,3 +278,101 @@ def test_lenient_schema_moves_enum_and_required_into_descriptions():
     loose = OpenAIChat(NS(), ChatConfig(model="m", system="s", tools=[TOOL]), lenient=True)
     assert plain._tools[0]["function"]["parameters"] == TOOL.input_schema
     assert "required" not in loose._tools[0]["function"]["parameters"]
+
+
+# --------------------------------------------------------------------------- per-minute limits (Groq free tier)
+class FailingThen:
+    """Raises the given errors in turn, then answers."""
+
+    def __init__(self, errors, response):
+        self.errors = list(errors)
+        self.response = response
+        self.calls: list[dict] = []
+
+    async def create(self, **kwargs):
+        self.calls.append({**kwargs, "messages": [dict(m) for m in kwargs["messages"]]})
+        if self.errors:
+            raise self.errors.pop(0)
+        return self.response
+
+
+def _groq_error(cls, status, message, headers=None):
+    import httpx
+
+    request = httpx.Request("POST", "https://api.groq.com/openai/v1/chat/completions")
+    return cls(message, response=httpx.Response(status, headers=headers or {}, request=request), body=None)
+
+
+TOO_LARGE = ("Error code: 413 - Request too large for model `openai/gpt-oss-120b` in organization `org_secret123` "
+             "service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested {n}, please reduce your "
+             "message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing")
+
+
+def test_request_over_the_token_cap_is_shrunk_and_resent():
+    err = _groq_error(openai.APIStatusError, 413, TOO_LARGE.format(n=8659))
+    rec = FailingThen([err], openai_response(content="ok"))
+    chat = OpenAIChat(NS(chat=NS(completions=rec)), ChatConfig(model="m", system="S", max_tokens=4096))
+    chat.add_user_text("x")
+    turn = asyncio.run(chat.complete())
+    assert turn.text == "ok" and len(rec.calls) == 2
+    assert rec.calls[1]["max_completion_tokens"] == 4096 - 659 - 300  # the excess plus a margin
+
+
+def test_long_tool_results_are_trimmed_when_the_output_limit_is_not_enough():
+    err = _groq_error(openai.APIStatusError, 413, TOO_LARGE.format(n=12000))
+    rec = FailingThen([err], openai_response(content="ok"))
+    chat = OpenAIChat(NS(chat=NS(completions=rec)), ChatConfig(model="m", system="S", max_tokens=2048))
+    chat.add_user_text("x")
+    chat._messages.append({"role": "assistant", "content": None, "tool_calls": []})
+    chat.add_tool_results([ToolResult("c1", "y" * 20000)])
+    asyncio.run(chat.complete())
+    sent = rec.calls[1]
+    assert sent["max_completion_tokens"] == 1024
+    tool = next(m for m in sent["messages"] if m["role"] == "tool")
+    assert len(tool["content"]) < 20000 and "shortened to fit" in tool["content"]
+
+
+def test_token_cap_error_names_the_limit_without_account_details():
+    err = _groq_error(openai.APIStatusError, 413, TOO_LARGE.format(n=8659))
+    mapped = openai_map_error(err)
+    assert mapped.code == "token_limit" and "8659" in str(mapped) and "8000" in str(mapped)
+    assert "org_secret123" not in str(mapped) and "billing" not in str(mapped)
+
+
+def test_short_rate_limit_is_waited_out_inside_the_call(monkeypatch):
+    from app.providers import openai_provider
+
+    waits: list[float] = []
+
+    async def no_sleep(seconds):
+        waits.append(seconds)
+
+    monkeypatch.setattr(openai_provider.asyncio, "sleep", no_sleep)
+    err = _groq_error(openai.RateLimitError, 429, "Rate limit reached on tokens per minute (TPM): Limit 8000, "
+                                                   "Used 7000, Requested 3000. Please try again in 7.5s.")
+    rec = FailingThen([err], openai_response(content="ok"))
+    chat = OpenAIChat(NS(chat=NS(completions=rec)), ChatConfig(model="m", system="S"))
+    chat.add_user_text("x")
+    assert asyncio.run(chat.complete()).text == "ok"
+    assert waits == [8.0]
+
+
+def test_daily_quota_is_not_waited_for():
+    from app.providers.openai_provider import rate_limit_wait
+
+    daily = _groq_error(openai.RateLimitError, 429, "Rate limit reached on tokens per day (TPD): Limit 200000, "
+                                                     "Used 199000, Requested 3000. Please try again in 7.5s.")
+    long = _groq_error(openai.RateLimitError, 429, "Please try again in 4m2s.")
+    assert rate_limit_wait(daily) is None and rate_limit_wait(long) is None
+
+
+def test_invented_tool_name_gets_the_real_tool_list():
+    err = _groq_error(openai.BadRequestError, 400, "Tool call validation failed: attempted to call tool 'json' "
+                                                     "which was not in request.tools")
+    err.code = "tool_use_failed"
+    rec = FailingThen([err], openai_response(content="ok"))
+    chat = OpenAIChat(NS(chat=NS(completions=rec)), ChatConfig(model="m", system="S", tools=[TOOL]))
+    chat.add_user_text("x")
+    asyncio.run(chat.complete())
+    note = rec.calls[1]["messages"][-1]["content"]
+    assert "does not exist" in note and "lookup" in note
