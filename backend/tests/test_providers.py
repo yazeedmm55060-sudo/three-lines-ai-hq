@@ -177,3 +177,104 @@ def test_unconfigured_providers_raise_instead_of_answering():
             provider.start_chat(ChatConfig(model="m", system="s"))
         with pytest.raises(ProviderNotConfigured):
             asyncio.run(provider.list_models())
+
+
+def test_openai_compatible_endpoint_is_used_and_named(monkeypatch):
+    """OPENAI_BASE_URL points the OpenAI adapter at a compatible service such as Groq."""
+    import httpx
+
+    from app.config import get_settings
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key-not-real")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://api.groq.com/openai/v1")
+    get_settings.cache_clear()
+    reset_providers()
+    try:
+        client = get_provider("openai").get_client()
+        assert str(client.base_url).rstrip("/") == "https://api.groq.com/openai/v1"
+        request = httpx.Request("POST", "https://api.groq.com/openai/v1/chat/completions")
+        try:
+            rate = openai.RateLimitError("slow down", response=httpx.Response(429, request=request), body=None)
+        except TypeError:
+            pytest.skip("openai SDK error constructors changed")
+        err = openai_map_error(rate)
+        assert err.retryable and "api.groq.com" in str(err) and "OpenAI" not in str(err)
+    finally:
+        monkeypatch.undo()
+        get_settings.cache_clear()
+        reset_providers()
+    assert get_settings().openai_base_url == ""
+
+
+def test_tool_use_failed_is_returned_to_the_model_then_gives_up():
+    """Groq answers 400 tool_use_failed for schema-invalid tool calls; the model gets the error and a retry."""
+    import httpx
+
+    request = httpx.Request("POST", "https://api.groq.com/openai/v1/chat/completions")
+
+    def rejected():
+        try:
+            return openai.BadRequestError(
+                "tool call validation failed: missing properties: 'key'",
+                response=httpx.Response(400, request=request),
+                body={"message": "tool call validation failed", "code": "tool_use_failed"},
+            )
+        except TypeError:
+            pytest.skip("openai SDK error constructors changed")
+
+    class Flaky:
+        def __init__(self, outcomes):
+            self.outcomes = list(outcomes)
+            self.calls = []
+
+        async def create(self, **kwargs):
+            self.calls.append([dict(m) for m in kwargs["messages"]])
+            item = self.outcomes.pop(0)
+            if isinstance(item, Exception):
+                raise item
+            return item
+
+    ok = openai_response(content="Fixed.")
+    flaky = Flaky([rejected(), ok])
+    chat = OpenAIChat(NS(chat=NS(completions=flaky)), ChatConfig(model="m", system="SYS", tools=[TOOL]))
+    chat.add_user_text("plan it")
+    turn = asyncio.run(chat.complete())
+    assert turn.text == "Fixed." and len(flaky.calls) == 2
+    correction = flaky.calls[1][-1]
+    assert correction["role"] == "user" and "did not match" in correction["content"] and "'key'" in correction["content"]
+
+    always = Flaky([rejected(), rejected(), rejected()])
+    chat = OpenAIChat(NS(chat=NS(completions=always)), ChatConfig(model="m", system="SYS", tools=[TOOL]))
+    chat.add_user_text("plan it")
+    with pytest.raises(Exception) as info:
+        asyncio.run(chat.complete())
+    assert getattr(info.value, "code", None) == "bad_request" and len(always.calls) == 3
+
+
+def test_lenient_schema_moves_enum_and_required_into_descriptions():
+    from app.agents.schemas import Basis  # noqa: F401  (the real report schema uses Literal enums)
+    from app.providers.openai_provider import lenient_schema
+
+    schema = {
+        "type": "object",
+        "required": ["basis", "required"],
+        "properties": {
+            "basis": {"type": "string", "enum": ["verified_document", "system_data", "assumption"], "description": "Evidence."},
+            "required": {"type": "boolean"},  # a field that happens to be called "required" is kept
+            "items": {"type": "array", "items": {"$ref": "#/$defs/F"}},
+        },
+        "$defs": {"F": {"type": "object", "required": ["x"], "properties": {"x": {"type": "string"}}}},
+    }
+    out = lenient_schema(schema)
+    assert "required" not in out and "enum" not in out["properties"]["basis"]
+    assert set(out["properties"]) == {"basis", "required", "items"}
+    assert '"system_data"' in out["properties"]["basis"]["description"]
+    assert out["properties"]["basis"]["description"].startswith("Evidence.")
+    assert "Required fields: basis, required." in out["description"]
+    assert "required" not in out["$defs"]["F"] and "Required fields: x." in out["$defs"]["F"]["description"]
+    assert schema["properties"]["basis"]["enum"]  # the original is not modified
+
+    plain = OpenAIChat(NS(), ChatConfig(model="m", system="s", tools=[TOOL]))
+    loose = OpenAIChat(NS(), ChatConfig(model="m", system="s", tools=[TOOL]), lenient=True)
+    assert plain._tools[0]["function"]["parameters"] == TOOL.input_schema
+    assert "required" not in loose._tools[0]["function"]["parameters"]

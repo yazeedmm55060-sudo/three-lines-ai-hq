@@ -12,6 +12,7 @@ import { useDebounced, useLiveEvent, useLiveRefresh, useNow } from "@/lib/live";
 import type { AgentReport, LiveEvent, Step, Task, TaskValidation, ToolCall } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 import { AgentAvatar, AgentChip, Badge, BasisBadge, Drawer, Empty, ErrorBox, KV, Loading, Notice, StatusPill, cx } from "./ui";
+import { useT } from "@/lib/i18n";
 
 export const TASK_EVENTS = ["task.updated", "workflow.started", "workflow.finished", "workflow.plan"];
 
@@ -58,6 +59,7 @@ export function usePulses(workflowId?: string | null): Record<string, number> {
 
 // ------------------------------------------------------------------ agent report
 export function ReportView({ report, validation }: { report: AgentReport; validation?: TaskValidation | null }) {
+  const { t } = useT();
   const findings = report.findings ?? [];
   const extras = Object.entries(report).filter(
     ([k, v]) => !["summary", "findings", "metrics", "recommendations", "open_questions", "confidence"].includes(k) && Array.isArray(v) && v.length > 0,
@@ -67,20 +69,20 @@ export function ReportView({ report, validation }: { report: AgentReport; valida
       <p className="leading-relaxed text-soft" dir="auto">{report.summary}</p>
       {validation && (
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="ok">{validation.counts.verified_document} verified</Badge>
-          <Badge tone="info">{validation.counts.system_data} system data</Badge>
-          <Badge tone="warn">{validation.counts.assumption} assumptions</Badge>
-          {report.confidence && <Badge>Confidence: {report.confidence}</Badge>}
+          <Badge tone="ok">{validation.counts.verified_document} {t("verified")}</Badge>
+          <Badge tone="info">{validation.counts.system_data} {t("system data")}</Badge>
+          <Badge tone="warn">{validation.counts.assumption} {t("assumptions")}</Badge>
+          {report.confidence && <Badge>{t("Confidence:")}{" "}{report.confidence}</Badge>}
           {validation.downgraded > 0 && (
-            <Badge tone="bad" title="Claims the agent labelled as verified that had no supporting retrieval; the system downgraded them.">
-              {validation.downgraded} downgraded
+            <Badge tone="bad" title={t("Claims the agent labelled as verified that had no supporting retrieval; the system downgraded them.")}>
+              {validation.downgraded} {t("downgraded")}
             </Badge>
           )}
         </div>
       )}
       {validation && validation.notes.length > 0 && (
-        <Notice tone="warn" title="Validation notes">
-          <ul className="list-disc space-y-1 pl-4">
+        <Notice tone="warn" title={t("Validation notes")}>
+          <ul className="list-disc space-y-1 ps-4">
             {validation.notes.map((n, i) => (
               <li key={i}>{n}</li>
             ))}
@@ -89,7 +91,7 @@ export function ReportView({ report, validation }: { report: AgentReport; valida
       )}
       {findings.length > 0 && (
         <div>
-          <div className="label mb-2">Findings</div>
+          <div className="label mb-2">{t("Findings")}</div>
           <ul className="space-y-2">
             {findings.map((f, i) => (
               <li key={i} className="rounded-xl border border-line bg-black/20 p-3">
@@ -104,7 +106,7 @@ export function ReportView({ report, validation }: { report: AgentReport; valida
                       <span key={s.chunk_id} className="inline-flex items-center gap-1 rounded-md border border-line px-1.5 py-0.5 text-[11px] text-muted">
                         <FileSearch className="size-3" />
                         {s.document_name ?? "document"}
-                        {s.page ? ` · p.${s.page}` : ""}
+                        {t(s.page ? ` · p.${s.page}` : "")}
                       </span>
                     ))}
                   </div>
@@ -116,13 +118,13 @@ export function ReportView({ report, validation }: { report: AgentReport; valida
       )}
       {(report.metrics?.length ?? 0) > 0 && (
         <div>
-          <div className="label mb-2">Metrics</div>
+          <div className="label mb-2">{t("Metrics")}</div>
           <div className="grid grid-cols-2 gap-2">
             {report.metrics!.map((m, i) => (
               <div key={i} className="rounded-xl border border-line bg-black/20 px-3 py-2">
-                <div className="text-[11px] text-muted">{m.label}</div>
+                <div className="text-[11px] text-muted">{t(m.label)}</div>
                 <div className="num text-sm font-semibold text-fg">
-                  {m.value.toLocaleString("en-US")} <span className="text-xs font-normal text-muted">{m.unit}</span>
+                  {t(m.value.toLocaleString("en-US"))} <span className="text-xs font-normal text-muted">{m.unit}</span>
                 </div>
               </div>
             ))}
@@ -131,7 +133,7 @@ export function ReportView({ report, validation }: { report: AgentReport; valida
       )}
       {extras.map(([key, items]) => (
         <div key={key}>
-          <div className="label mb-2">{titleCase(key)}</div>
+          <div className="label mb-2">{t(titleCase(key))}</div>
           <ul className="space-y-1.5">
             {(items as unknown[]).map((item, i) => (
               <li key={i} className="rounded-lg border border-line/70 bg-black/15 px-3 py-2 text-soft">
@@ -143,7 +145,7 @@ export function ReportView({ report, validation }: { report: AgentReport; valida
                       .filter(([, v]) => v !== null && v !== "")
                       .map(([k, v]) => (
                         <span key={k}>
-                          <span className="text-muted">{titleCase(k)}: </span>
+                          <span className="text-muted">{t(titleCase(k))}: </span>
                           {String(v)}
                         </span>
                       ))}
@@ -154,8 +156,8 @@ export function ReportView({ report, validation }: { report: AgentReport; valida
           </ul>
         </div>
       ))}
-      {(report.recommendations?.length ?? 0) > 0 && <BulletBlock title="Recommendations" items={report.recommendations!} />}
-      {(report.open_questions?.length ?? 0) > 0 && <BulletBlock title="Open questions" items={report.open_questions!} />}
+      {(report.recommendations?.length ?? 0) > 0 && <BulletBlock title={t("Recommendations")} items={report.recommendations!} />}
+      {(report.open_questions?.length ?? 0) > 0 && <BulletBlock title={t("Open questions")} items={report.open_questions!} />}
     </div>
   );
 }
@@ -164,7 +166,7 @@ function BulletBlock({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
       <div className="label mb-2">{title}</div>
-      <ul className="list-disc space-y-1 pl-5 text-soft" dir="auto">
+      <ul className="list-disc space-y-1 ps-5 text-soft" dir="auto">
         {items.map((r, i) => (
           <li key={i}>{r}</li>
         ))}
@@ -175,37 +177,38 @@ function BulletBlock({ title, items }: { title: string; items: string[] }) {
 
 // ------------------------------------------------------------------ task list
 export function TaskList({ tasks, onOpen, emptyText }: { tasks: Task[]; onOpen?: (t: Task) => void; emptyText?: string }) {
-  const now = useNow(tasks.some((t) => t.status === "running"));
-  if (tasks.length === 0) return <Empty title={emptyText ?? "No tasks."} />;
+  const { t } = useT();
+  const now = useNow(tasks.some((row) => row.status === "running"));
+  if (tasks.length === 0) return <Empty title={t(emptyText ?? "No tasks.")} />;
   return (
     <ul className="divide-y divide-line/60">
-      {tasks.map((t) => {
-        const ms = elapsed(t.started_at, t.finished_at, now);
+      {tasks.map((row) => {
+        const ms = elapsed(row.started_at, row.finished_at, now);
         return (
-          <li key={t.id}>
+          <li key={row.id}>
             <button
-              onClick={() => onOpen?.(t)}
+              onClick={() => onOpen?.(row)}
               disabled={!onOpen}
-              className={cx("flex w-full items-center gap-3 px-5 py-3 text-left transition-colors", onOpen && "hover:bg-white/[0.035]")}
+              className={cx("flex w-full items-center gap-3 px-5 py-3 text-start transition-colors", onOpen && "hover:bg-white/[0.035]")}
             >
-              <AgentAvatar agent={t.agent_key} size={30} active={t.status === "running"} />
+              <AgentAvatar agent={row.agent_key} size={30} active={row.status === "running"} />
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[13px] font-medium text-fg" dir="auto">{t.title}</div>
+                <div className="truncate text-[13px] font-medium text-fg" dir="auto">{t(row.title)}</div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-muted">
-                  <span style={{ color: agentColor(t.agent_key) }}>{agentLabel(t.agent_key)}</span>
-                  {t.origin === "agent_request" && (
+                  <span style={{ color: agentColor(row.agent_key) }}>{t(agentLabel(row.agent_key))}</span>
+                  {row.origin === "agent_request" && (
                     <span className="inline-flex items-center gap-1">
-                      <GitBranch className="size-3" /> asked by {agentLabel(t.requested_by)}
+                      <GitBranch className="size-3" /> {t(`asked by ${agentLabel(row.requested_by)}`)}
                     </span>
                   )}
-                  {t.attempt > 1 && <span>attempt {t.attempt}</span>}
-                  {ms !== null && t.started_at && <span className="num">{duration(ms)}</span>}
-                  {t.input_tokens + t.output_tokens > 0 && <span className="num">{compact(t.input_tokens + t.output_tokens)} tok</span>}
+                  {row.attempt > 1 && <span>{t("attempt")}{" "}{row.attempt}</span>}
+                  {ms !== null && row.started_at && <span className="num">{duration(ms)}</span>}
+                  {row.input_tokens + row.output_tokens > 0 && <span className="num">{compact(row.input_tokens + row.output_tokens)} {t("tok")}</span>}
                 </div>
-                {t.error && <div className="mt-1 truncate text-[11px] text-bad">{t.error}</div>}
+                {row.error && <div className="mt-1 truncate text-[11px] text-bad">{t(row.error)}</div>}
               </div>
-              <StatusPill status={t.status} />
-              {onOpen && <ChevronRight className="size-4 text-muted" />}
+              <StatusPill status={row.status} />
+              {onOpen && <ChevronRight className="size-4 text-muted rtl:-scale-x-100" />}
             </button>
           </li>
         );
@@ -224,8 +227,9 @@ const NODE_LABEL: Record<string, string> = {
 };
 
 export function TraceTimeline({ steps }: { steps: Step[] }) {
+  const { t } = useT();
   const now = useNow(steps.some((s) => s.status === "running"));
-  if (steps.length === 0) return <Empty title="No execution steps recorded yet." />;
+  if (steps.length === 0) return <Empty title={t("No execution steps recorded yet.")} />;
   return (
     <ol className="relative space-y-0">
       {steps.map((s, i) => {
@@ -234,12 +238,12 @@ export function TraceTimeline({ steps }: { steps: Step[] }) {
         const detail = s.detail ?? {};
         return (
           <li key={s.id} className="relative flex gap-3 pb-4 last:pb-0">
-            {i < steps.length - 1 && <span className="absolute left-[9px] top-5 h-full w-px bg-line" />}
+            {i < steps.length - 1 && <span className="absolute start-[9px] top-5 h-full w-px bg-line" />}
             <span className={cx("relative z-10 mt-1 size-[19px] shrink-0 rounded-full border-2 bg-panel", s.status === "running" && "live-dot")} style={{ borderColor: color }} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2 text-[13px]">
                 <span className="num text-[11px] text-muted">#{s.seq}</span>
-                <span className="font-medium text-fg">{NODE_LABEL[s.node] ?? s.node}</span>
+                <span className="font-medium text-fg">{t(NODE_LABEL[s.node] ?? s.node)}</span>
                 {s.agent_key && <AgentChip agent={s.agent_key} />}
                 <StatusPill status={s.status} />
               </div>
@@ -249,13 +253,13 @@ export function TraceTimeline({ steps }: { steps: Step[] }) {
                 {s.input_tokens + s.output_tokens > 0 && (
                   <span className="num inline-flex items-center gap-1">
                     <Coins className="size-3" />
-                    {compact(s.input_tokens)} in / {compact(s.output_tokens)} out
+                    {compact(s.input_tokens)} {t("in /")}{" "}{compact(s.output_tokens)} {t("out")}
                   </span>
                 )}
                 {typeof detail.model === "string" && <span className="font-mono">{detail.model}</span>}
-                {typeof detail.tool_calls === "number" && <span>{detail.tool_calls} tool calls</span>}
-                {typeof detail.attempt === "number" && detail.attempt > 1 && <span>attempt {detail.attempt}</span>}
-                {Array.isArray(detail.tasks) && detail.tasks.length > 0 && <span>tasks: {(detail.tasks as string[]).join(", ")}</span>}
+                {typeof detail.tool_calls === "number" && <span>{detail.tool_calls} {t("tool calls")}</span>}
+                {typeof detail.attempt === "number" && detail.attempt > 1 && <span>{t("attempt")}{" "}{detail.attempt}</span>}
+                {Array.isArray(detail.tasks) && detail.tasks.length > 0 && <span>{t("tasks:")}{" "}{(detail.tasks as string[]).join(", ")}</span>}
               </div>
               {typeof detail.error === "string" && <div className="mt-1 text-[11px] text-bad">{detail.error}</div>}
             </div>
@@ -267,29 +271,30 @@ export function TraceTimeline({ steps }: { steps: Step[] }) {
 }
 
 export function ToolCallList({ calls }: { calls: ToolCall[] }) {
+  const { t } = useT();
   const [open, setOpen] = useState<string | null>(null);
-  if (calls.length === 0) return <Empty icon={<Wrench className="size-5" />} title="No tool calls in this run." />;
+  if (calls.length === 0) return <Empty icon={<Wrench className="size-5" />} title={t("No tool calls in this run.")} />;
   return (
     <ul className="space-y-1.5">
       {calls.map((c) => (
         <li key={c.id} className="rounded-xl border border-line bg-black/20">
-          <button className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12.5px]" onClick={() => setOpen(open === c.id ? null : c.id)} aria-expanded={open === c.id}>
-            <ChevronRight className={cx("size-3.5 text-muted transition-transform", open === c.id && "rotate-90")} />
+          <button className="flex w-full items-center gap-2 px-3 py-2 text-start text-[12.5px]" onClick={() => setOpen(open === c.id ? null : c.id)} aria-expanded={open === c.id}>
+            <ChevronRight className={cx("size-3.5 text-muted transition-transform rtl:-scale-x-100", open === c.id && "rotate-90 rtl:-rotate-90")} />
             <AgentChip agent={c.agent_key} />
             <span className="font-mono text-fg">{c.tool_name}</span>
-            {c.is_error && <Badge tone="bad">error</Badge>}
-            <span className="num ml-auto text-[11px] text-muted">
+            {c.is_error && <Badge tone="bad">{t("error")}</Badge>}
+            <span className="num ms-auto text-[11px] text-muted">
               {duration(c.duration_ms)} · {clock(c.created_at)}
             </span>
           </button>
           {open === c.id && (
             <div className="space-y-2 border-t border-line px-3 py-2.5">
               <div>
-                <div className="label mb-1">Arguments</div>
+                <div className="label mb-1">{t("Arguments")}</div>
                 <pre className="overflow-x-auto rounded-lg bg-black/40 p-2 font-mono text-[11.5px] text-soft">{JSON.stringify(c.arguments ?? {}, null, 2)}</pre>
               </div>
               <div>
-                <div className="label mb-1">Result (first 1,500 characters)</div>
+                <div className="label mb-1">{t("Result (first 1,500 characters)")}</div>
                 <pre className="max-h-56 overflow-auto whitespace-pre-wrap rounded-lg bg-black/40 p-2 font-mono text-[11.5px] text-soft">{c.result_preview}</pre>
               </div>
             </div>
@@ -302,14 +307,15 @@ export function ToolCallList({ calls }: { calls: ToolCall[] }) {
 
 // ------------------------------------------------------------------ task drawer
 export function TaskDrawer({ taskId, onClose }: { taskId: string | null; onClose: () => void }) {
+  const { t } = useT();
   const [task, setTask] = useState<Task | null>(null);
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(() => {
     if (!taskId) return;
     api
       .get<Task>(`/api/tasks/${taskId}`)
-      .then((t) => {
-        setTask(t);
+      .then((row) => {
+        setTask(row);
         setError(null);
       })
       .catch((e) => setError(errorMessage(e)));
@@ -326,13 +332,13 @@ export function TaskDrawer({ taskId, onClose }: { taskId: string | null; onClose
     <Drawer
       open={taskId !== null}
       onClose={onClose}
-      title={task ? task.title : "Task"}
+      title={t(task ? task.title : "Task")}
       subtitle={
         task && (
           <span className="flex flex-wrap items-center gap-2">
             <AgentChip agent={task.agent_key} />
             <StatusPill status={task.status} />
-            {task.origin === "agent_request" ? <span>Requested by the {agentLabel(task.requested_by)} agent</span> : <span>Assigned by the CEO agent</span>}
+            {task.origin === "agent_request" ? <span>{t(`Requested by the ${agentLabel(task.requested_by)} agent`)}</span> : <span>{t("Assigned by the CEO agent")}</span>}
           </span>
         )
       }
@@ -341,30 +347,30 @@ export function TaskDrawer({ taskId, onClose }: { taskId: string | null; onClose
       {!task && !error && <Loading />}
       {task && (
         <div className="space-y-6">
-          {task.error && <Notice tone="bad" title="Task error">{task.error}</Notice>}
+          {task.error && <Notice tone="bad" title={t("Task error")}>{task.error}</Notice>}
           <div>
-            <KV k="Attempt">{task.attempt}</KV>
-            <KV k="Delegation depth">{task.depth}</KV>
-            <KV k="Duration">{duration(elapsed(task.started_at, task.finished_at))}</KV>
-            <KV k="Tokens">
-              <span className="num">{compact(task.input_tokens)} in / {compact(task.output_tokens)} out</span>
+            <KV k={t("Attempt")}>{task.attempt}</KV>
+            <KV k={t("Delegation depth")}>{task.depth}</KV>
+            <KV k={t("Duration")}>{duration(elapsed(task.started_at, task.finished_at))}</KV>
+            <KV k={t("Tokens")}>
+              <span className="num">{compact(task.input_tokens)} {t("in /")}{" "}{compact(task.output_tokens)} {t("out")}</span>
             </KV>
-            {task.depends_on.length > 0 && <KV k="Depends on">{task.depends_on.join(", ")}</KV>}
+            {task.depends_on.length > 0 && <KV k={t("Depends on")}>{task.depends_on.join(", ")}</KV>}
           </div>
           <div>
-            <div className="label mb-2">Brief given to the agent</div>
+            <div className="label mb-2">{t("Brief given to the agent")}</div>
             <p className="whitespace-pre-wrap rounded-xl border border-line bg-black/20 p-3 text-[13px] leading-relaxed text-soft" dir="auto">{task.instructions}</p>
           </div>
           {task.result ? (
             <div>
-              <div className="label mb-2">Structured report</div>
+              <div className="label mb-2">{t("Structured report")}</div>
               <ReportView report={task.result} validation={task.validation} />
             </div>
           ) : (
-            task.status !== "failed" && <Notice tone="info">No report yet. It appears here when the agent submits it.</Notice>
+            task.status !== "failed" && <Notice tone="info">{t("No report yet. It appears here when the agent submits it.")}</Notice>
           )}
           <div>
-            <div className="label mb-2">Tool calls ({task.tool_calls?.length ?? 0})</div>
+            <div className="label mb-2">{t("Tool calls (")}{task.tool_calls?.length ?? 0})</div>
             <ToolCallList calls={task.tool_calls ?? []} />
           </div>
         </div>

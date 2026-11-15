@@ -3,6 +3,8 @@ SameSite=Lax), role checks, an Origin check for state-changing requests, and a
 redaction helper used before anything is written to logs or the audit trail."""
 from __future__ import annotations
 
+import hashlib
+import hmac
 import re
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -50,12 +52,18 @@ def validate_new_password(password: str) -> None:
         )
 
 
+def _password_version(user: User) -> str:
+    """Changes whenever the password changes, so a password change ends every older session."""
+    return hashlib.sha256(user.password_hash.encode()).hexdigest()[:16]
+
+
 def create_session_token(user: User) -> str:
     s = get_settings()
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user.id),
         "role": user.role,
+        "pv": _password_version(user),
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(minutes=s.session_minutes)).timestamp()),
     }
@@ -82,6 +90,8 @@ async def _user_from_token(token: str | None, db: AsyncSession) -> User | None:
     user = await db.get(User, user_id)
     if user is None or not user.is_active:
         return None
+    if not hmac.compare_digest(str(payload.get("pv", "")), _password_version(user)):
+        return None  # issued before the latest password change
     return user
 
 

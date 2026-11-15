@@ -312,6 +312,8 @@ def test_documents_agent_citations_are_verified(client, scripted):
                 {"statement": "The penalty for early exit is SAR 2 million.", "basis": "verified_document",
                  "sources": [{"document_id": real["document_id"], "chunk_id": "00000000-0000-0000-0000-000000000000"}]},
                 {"statement": "Notice periods of this length are common.", "basis": "assumption"},
+                {"statement": "Notice must be written.", "basis": "verified_document",  # right passage, wrong document id
+                 "sources": [{"document_id": "not-the-real-id", "chunk_id": real["chunk_id"]}]},
             ],
         })
 
@@ -332,9 +334,11 @@ def test_documents_agent_citations_are_verified(client, scripted):
     assert f[0]["sources"][0]["document_name"] == "supply-agreement.txt"  # enriched from what was retrieved
     assert f[1]["basis"] == "assumption" and f[1]["sources"] == []        # fabricated citation downgraded
     assert f[2]["basis"] == "assumption"
+    assert f[3]["basis"] == "verified_document" and f[3]["sources"][0]["document_id"] == log["real"]["document_id"]
     v = task["validation"]
-    assert v["downgraded"] == 1 and v["counts"] == {"verified_document": 1, "system_data": 0, "assumption": 2}
+    assert v["downgraded"] == 1 and v["counts"] == {"verified_document": 2, "system_data": 0, "assumption": 2}
     assert v["passages_retrieved"] >= 1 and "SAR 2 million" in v["notes"][0]
+    assert "00000000-0000-0000-0000-000000000000" in v["notes"][0]  # the note shows what was cited
 
 
 def test_delete_removes_chunks_and_file(client):
@@ -401,3 +405,22 @@ def test_local_model_runs_out_of_process_and_stops_when_idle():
 
     asyncio.run(scenario())
     assert "fastembed" not in sys.modules and "onnxruntime" not in sys.modules
+
+
+def test_text_encodings_arabic_windows_utf8_and_utf16(tmp_path):
+    """Windows-Arabic (cp1256) text must not be mistaken for UTF-16, which produced unreadable text."""
+    arabic = "3. البدلات اليومية"
+    raw = arabic.encode("cp1256")
+    raw.decode("utf-16")  # proof: these bytes "decode" as UTF-16, which is what the old order did
+    cases = {
+        "cp1256.txt": (raw, "cp1256"),
+        "utf8.txt": (arabic.encode("utf-8"), "utf-8-sig"),
+        "utf8bom.txt": (b"\xef\xbb\xbf" + arabic.encode("utf-8"), "utf-8-sig"),
+        "utf16.txt": (arabic.encode("utf-16"), "utf-16"),  # Python writes the BOM
+    }
+    for name, (data, encoding) in cases.items():
+        path = tmp_path / name
+        path.write_bytes(data)
+        result = extract(path, "txt")
+        assert result.info["encoding"] == encoding, name
+        assert result.full_text == arabic, name

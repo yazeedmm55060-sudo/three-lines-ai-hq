@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import uuid
+from urllib.parse import urlparse
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -39,6 +40,8 @@ async def get_system_settings(db: AsyncSession = Depends(get_db), _: User = Depe
                 "env_var": get_provider(name).env_var,
                 "default_model": get_provider(name).default_model(),
                 "is_default": name == s.default_provider,
+                # Host only (never a key): shows which service an OpenAI-compatible key talks to.
+                "endpoint": (urlparse(s.openai_base_url.strip()).hostname or s.openai_base_url.strip()) if name == "openai" and s.openai_base_url.strip() else None,
             }
             for name in provider_names()
         ],

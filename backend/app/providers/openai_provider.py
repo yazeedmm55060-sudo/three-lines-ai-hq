@@ -1,8 +1,12 @@
-"""OpenAI provider, built on the official `openai` SDK (Chat Completions + tools)."""
+"""OpenAI provider, built on the official `openai` SDK (Chat Completions + tools).
+
+With OPENAI_BASE_URL set, the same code talks to any OpenAI-compatible endpoint (Groq, Gemini, ...);
+error messages then name that service instead of OpenAI."""
 from __future__ import annotations
 
 import json
 from typing import Any
+from urllib.parse import urlparse
 
 import openai
 
@@ -19,39 +23,79 @@ from .base import (
 )
 
 
+TOOL_USE_FAILED_RETRIES = 2
+
+
+def lenient_schema(schema: Any) -> Any:
+    """Copy of a JSON schema without `enum` and `required`, which are moved into descriptions.
+
+    Compatible services such as Groq reject a schema-invalid tool call outright (400), so the agent never
+    sees what was wrong. Sent this way, the call reaches our own pydantic validation, which is just as
+    strict and returns the exact problem to the agent so it can correct itself."""
+    if isinstance(schema, list):
+        return [lenient_schema(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+    out: dict[str, Any] = {}
+    for key, value in schema.items():
+        if key in ("enum", "required"):
+            continue
+        if key in ("properties", "$defs", "definitions") and isinstance(value, dict):
+            # Maps of name -> schema: the names are field names (one may well be called "required").
+            out[key] = {name: lenient_schema(sub) for name, sub in value.items()}
+        else:
+            out[key] = lenient_schema(value)
+    notes = []
+    if isinstance(schema.get("enum"), list):
+        notes.append("Allowed values: " + ", ".join(json.dumps(v, ensure_ascii=False) for v in schema["enum"]) + ".")
+    if isinstance(schema.get("required"), list) and schema["required"]:
+        notes.append("Required fields: " + ", ".join(schema["required"]) + ".")
+    if notes:
+        out["description"] = " ".join(filter(None, [schema.get("description"), *notes]))
+    return out
+
+
+def service_label() -> str:
+    """'OpenAI', or the host of the configured compatible endpoint (e.g. 'api.groq.com')."""
+    base = get_settings().openai_base_url.strip()
+    return (urlparse(base).hostname or base) if base else "OpenAI"
+
+
 def _map_error(exc: Exception) -> ProviderError:
+    name = service_label()
     if isinstance(exc, openai.AuthenticationError):
-        return ProviderError("OpenAI rejected the API key.", code="auth")
+        return ProviderError(f"{name} rejected the API key.", code="auth")
     if isinstance(exc, openai.PermissionDeniedError):
-        return ProviderError("The OpenAI API key lacks permission for this request.", code="permission")
+        return ProviderError(f"The {name} API key lacks permission for this request.", code="permission")
     if isinstance(exc, openai.NotFoundError):
-        return ProviderError("OpenAI does not know this model or endpoint.", code="model_not_found")
+        return ProviderError(f"{name} does not know this model or endpoint.", code="model_not_found")
     if isinstance(exc, openai.RateLimitError):
-        return ProviderError("OpenAI rate limit or quota reached.", code="rate_limited", retryable=True)
+        return ProviderError(f"{name} rate limit or quota reached.", code="rate_limited", retryable=True)
     if isinstance(exc, openai.BadRequestError):
-        return ProviderError(f"OpenAI rejected the request: {exc.message}", code="bad_request")
+        return ProviderError(f"{name} rejected the request: {exc.message}", code="bad_request")
     if isinstance(exc, openai.APIStatusError):
         return ProviderError(
-            f"OpenAI API error {exc.status_code}: {exc.message}",
+            f"{name} API error {exc.status_code}: {exc.message}",
             code="api_error",
             retryable=exc.status_code >= 500,
         )
     if isinstance(exc, openai.APITimeoutError):
-        return ProviderError("The OpenAI request timed out.", code="timeout", retryable=True)
+        return ProviderError(f"The {name} request timed out.", code="timeout", retryable=True)
     if isinstance(exc, openai.APIConnectionError):
-        return ProviderError("Could not reach the OpenAI API.", code="connection", retryable=True)
-    return ProviderError(f"Unexpected OpenAI error: {type(exc).__name__}", code="unknown")
+        return ProviderError(f"Could not reach the {name} API.", code="connection", retryable=True)
+    return ProviderError(f"Unexpected {name} error: {type(exc).__name__}", code="unknown")
 
 
 class OpenAIChat(ChatSession):
-    def __init__(self, client: openai.AsyncOpenAI, config: ChatConfig) -> None:
+    def __init__(self, client: openai.AsyncOpenAI, config: ChatConfig, *, lenient: bool = False) -> None:
         super().__init__(config)
         self._client = client
         self._messages: list[dict[str, Any]] = [{"role": "system", "content": config.system}]
         self._tools = [
             {
                 "type": "function",
-                "function": {"name": t.name, "description": t.description, "parameters": t.input_schema},
+                "function": {"name": t.name, "description": t.description,
+                             "parameters": lenient_schema(t.input_schema) if lenient else t.input_schema},
             }
             for t in config.tools
         ]
@@ -72,10 +116,24 @@ class OpenAIChat(ChatSession):
         }
         if self._tools:
             kwargs["tools"] = self._tools
-        try:
-            response = await self._client.chat.completions.create(**kwargs)
-        except openai.APIError as exc:
-            raise _map_error(exc) from exc
+        # Some compatible services (Groq) validate tool arguments against the schema themselves and answer
+        # 400 "tool_use_failed" instead of returning the bad call. Like our own validation errors, the
+        # message goes back to the model so it can correct the call, a limited number of times.
+        for attempt in range(TOOL_USE_FAILED_RETRIES + 1):
+            try:
+                response = await self._client.chat.completions.create(**kwargs)
+                break
+            except openai.BadRequestError as exc:
+                if getattr(exc, "code", None) != "tool_use_failed" or attempt == TOOL_USE_FAILED_RETRIES:
+                    raise _map_error(exc) from exc
+                self._messages.append({
+                    "role": "user",
+                    "content": "Your previous tool call was rejected because its arguments did not match the "
+                               f"tool's JSON schema: {str(exc.message)[:1500]}\nCall the tool again with arguments "
+                               "that match the schema exactly, including every required field.",
+                })
+            except openai.APIError as exc:
+                raise _map_error(exc) from exc
 
         choice = response.choices[0]
         msg = choice.message
@@ -155,13 +213,14 @@ class OpenAIProvider(LLMProvider):
             assert s.openai_api_key is not None
             self._client = openai.AsyncOpenAI(
                 api_key=s.openai_api_key.get_secret_value(),
+                base_url=s.openai_base_url.strip() or None,
                 timeout=s.llm_request_timeout_s,
                 max_retries=2,
             )
         return self._client
 
     def start_chat(self, config: ChatConfig) -> ChatSession:
-        return OpenAIChat(self.get_client(), config)
+        return OpenAIChat(self.get_client(), config, lenient=bool(get_settings().openai_base_url.strip()))
 
     async def list_models(self) -> list[str]:
         client = self.get_client()

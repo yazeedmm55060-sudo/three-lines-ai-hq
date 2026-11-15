@@ -16,6 +16,7 @@ import { activeAgents, edgesFromTasks } from "@/lib/graph";
 import { useDebounced, useEventLog, useLiveEvent, useLiveRefresh, useNow } from "@/lib/live";
 import type { AgentView, Conversation, ConversationDetail, WorkflowDetail } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+import { useT } from "@/lib/i18n";
 
 export default function CommandPage() {
   return (
@@ -26,6 +27,7 @@ export default function CommandPage() {
 }
 
 function CommandCenter() {
+  const { t } = useT();
   const user = useUser();
   const toast = useToast();
   const router = useRouter();
@@ -97,7 +99,7 @@ function CommandCenter() {
     try {
       let id = selected;
       if (!id) {
-        const conv = await api.post<Conversation>("/api/conversations", { title: "New conversation" });
+        const conv = await api.post<Conversation>("/api/conversations", { title: t("New conversation") });
         id = conv.id;
       }
       await api.post(`/api/conversations/${id}/messages`, { content });
@@ -114,7 +116,7 @@ function CommandCenter() {
 
   async function newConversation() {
     try {
-      const conv = await api.post<Conversation>("/api/conversations", { title: "New conversation" });
+      const conv = await api.post<Conversation>("/api/conversations", { title: t("New conversation") });
       conversations.reload();
       router.replace(`/command?c=${conv.id}`);
     } catch (e) {
@@ -126,7 +128,7 @@ function CommandCenter() {
     if (!archiving) return;
     try {
       await api.del(`/api/conversations/${archiving.id}`);
-      toast("ok", "Conversation archived.");
+      toast("ok", t("Conversation archived."));
       const wasSelected = archiving.id === selected;
       setArchiving(null);
       conversations.reload();
@@ -140,7 +142,7 @@ function CommandCenter() {
     if (!workflowId) return;
     try {
       await api.post(`/api/workflows/${workflowId}/cancel`);
-      toast("info", "Cancellation requested.");
+      toast("info", t("Cancellation requested."));
     } catch (e) {
       toast("bad", errorMessage(e));
     }
@@ -149,17 +151,17 @@ function CommandCenter() {
   return (
     <>
       <PageHeader
-        title="Command Center"
-        description="Give the CEO agent a task and watch it plan, delegate and consolidate in real time."
-        actions={<Button icon={<Plus className="size-4" />} unavailable={denied(user, "operator")} onClick={() => void newConversation()}>New conversation</Button>}
+        title={t("Command Center")}
+        description={t("Give the CEO agent a task and watch it plan, delegate and consolidate in real time.")}
+        actions={<Button icon={<Plus className="size-4" />} unavailable={denied(user, "operator")} onClick={() => void newConversation()}>{t("New conversation")}</Button>}
       />
 
-      <div className="grid gap-5 xl:grid-cols-[250px_minmax(0,1fr)_400px]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[250px_minmax(0,1fr)_400px]">
         {/* Conversations */}
         <Card className="h-fit xl:sticky xl:top-20">
-          <CardHeader title="Conversations" />
+          <CardHeader title={t("Conversations")} />
           {conversations.error && <div className="p-3"><ErrorBox message={conversations.error} onRetry={conversations.reload} /></div>}
-          {conversations.data?.length === 0 && <Empty icon={<MessageSquare className="size-5" />} title="No conversations yet" body="Write your first request on the right." />}
+          {conversations.data?.length === 0 && <Empty icon={<MessageSquare className="size-5" />} title={t("No conversations yet")} body={t("Write your first request on the right.")} />}
           <ul className="max-h-[60vh] overflow-y-auto p-2">
             {conversations.data?.map((c) => (
               <li key={c.id} className="group flex items-center">
@@ -170,13 +172,13 @@ function CommandCenter() {
                     c.id === selected ? "bg-accent/12 text-fg" : "text-muted hover:bg-white/[0.04] hover:text-soft",
                   )}
                 >
-                  <div className="truncate" dir="auto">{c.title}</div>
+                  <div className="truncate" dir="auto">{t(c.title)}</div>
                   <div className="text-[10.5px] text-muted">{timeAgo(c.updated_at)}</div>
                 </Link>
                 <button
-                  className="ml-1 rounded-md p-1.5 text-muted opacity-0 hover:bg-white/5 hover:text-bad focus:opacity-100 group-hover:opacity-100 disabled:hidden"
-                  aria-label="Archive conversation"
-                  title="Archive conversation"
+                  className="ms-1 rounded-md p-1.5 text-muted opacity-0 hover:bg-white/5 hover:text-bad focus:opacity-100 group-hover:opacity-100 disabled:hidden"
+                  aria-label={t("Archive conversation")}
+                  title={t("Archive conversation")}
                   disabled={Boolean(denied(user, "operator"))}
                   onClick={() => setArchiving(c)}
                 >
@@ -195,28 +197,28 @@ function CommandCenter() {
             {(!selected || detail.data?.messages.length === 0) && !detail.loading && (
               <Empty
                 icon={<AgentAvatar agent="ceo" size={44} />}
-                title="Brief the CEO agent"
-                body="Describe what you need. The CEO decides which of the Finance, HR, Legal, Documents and Operations agents work on it, then returns one answer that separates verified facts from assumptions."
+                title={t("Brief the CEO agent")}
+                body={t("Describe what you need. The CEO decides which of the Finance, HR, Legal, Documents and Operations agents work on it, then returns one answer that separates verified facts from assumptions.")}
               />
             )}
             {detail.data?.messages.map((m) =>
               m.role === "user" ? (
                 <div key={m.id} className="flex justify-end">
-                  <div className="max-w-[85%] rounded-2xl rounded-br-md border border-accent/30 bg-accent/12 px-4 py-2.5">
+                  <div className="max-w-[85%] rounded-2xl rounded-ee-md border border-accent/30 bg-accent/12 px-4 py-2.5">
                     <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-fg" dir="auto">{m.content}</p>
-                    <div className="mt-1 text-right text-[10.5px] text-muted">{m.sender} · {clock(m.created_at)}</div>
+                    <div className="mt-1 text-end text-[10.5px] text-muted">{m.sender} · {clock(m.created_at)}</div>
                   </div>
                 </div>
               ) : m.meta?.error ? (
-                <Notice key={m.id} tone="bad" title="The request did not complete">{m.content}</Notice>
+                <Notice key={m.id} tone="bad" title={t("The request did not complete")}>{m.content}</Notice>
               ) : (
                 <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3">
                   <AgentAvatar agent="ceo" size={34} />
-                  <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md border border-line bg-black/20 px-4 py-3">
+                  <div className="min-w-0 flex-1 rounded-2xl rounded-ss-md border border-line bg-black/20 px-4 py-3">
                     <Markdown text={m.content} />
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 text-[10.5px] text-muted">
-                      <span>CEO agent · {clock(m.created_at)}</span>
-                      {m.workflow_id && <Link className="text-accent hover:underline" href={`/workflows?id=${m.workflow_id}`}>Open execution trace</Link>}
+                      <span>{t("CEO agent ·")}{" "}{clock(m.created_at)}</span>
+                      {m.workflow_id && <Link className="text-accent hover:underline" href={`/workflows?id=${m.workflow_id}`}>{t("Open execution trace")}</Link>}
                     </div>
                   </div>
                 </motion.div>
@@ -225,7 +227,7 @@ function CommandCenter() {
             {busy && (
               <div className="flex items-center gap-3 text-[13px] text-cyan">
                 <AgentAvatar agent="ceo" size={34} active />
-                <Spinner className="text-cyan" /> The agents are working. Progress is shown on the right.
+                <Spinner className="text-cyan" /> {t("The agents are working. Progress is shown on the right.")}
               </div>
             )}
             <div ref={bottom} />
@@ -239,7 +241,7 @@ function CommandCenter() {
                 rows={2}
                 dir="auto"
                 maxLength={20000}
-                placeholder="Describe the task for the CEO agent…  (Ctrl+Enter to send)"
+                placeholder={t("Describe the task for the CEO agent…  (Ctrl+Enter to send)")}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => {
@@ -247,10 +249,10 @@ function CommandCenter() {
                 }}
               />
               <Button variant="primary" icon={<Send className="size-4" />} loading={sending} disabled={!draft.trim()} unavailable={blocked} onClick={() => void send()}>
-                Send
+                {t("Send")}
               </Button>
             </div>
-            {blocked && <p className="mt-2 text-[11px] text-warn">{blocked}</p>}
+            {blocked && <p className="mt-2 text-[11px] text-warn">{t(blocked)}</p>}
           </div>
         </Card>
 
@@ -269,15 +271,15 @@ function CommandCenter() {
       <Modal
         open={archiving !== null}
         onClose={() => setArchiving(null)}
-        title="Archive this conversation?"
+        title={t("Archive this conversation?")}
         footer={
           <>
-            <Button onClick={() => setArchiving(null)}>Keep it</Button>
-            <Button variant="danger" onClick={() => void archive()}>Archive</Button>
+            <Button onClick={() => setArchiving(null)}>{t("Keep it")}</Button>
+            <Button variant="danger" onClick={() => void archive()}>{t("Archive")}</Button>
           </>
         }
       >
-        <p className="text-sm text-soft">“{archiving?.title}” disappears from this list. Its workflows and reports stay in the Workflow Monitor.</p>
+        <p className="text-sm text-soft">“{t(archiving?.title)}{t("” disappears from this list. Its workflows and reports stay in the Workflow Monitor.")}</p>
       </Modal>
     </>
   );
@@ -298,6 +300,7 @@ function DelegationPanel({
   canCancel: boolean;
   onOpenTask: (id: string) => void;
 }) {
+  const { t } = useT();
   const live = workflow?.status === "running" || workflow?.status === "pending";
   const now = useNow(Boolean(live));
   const pulses = usePulses(workflow?.id);
@@ -314,34 +317,34 @@ function DelegationPanel({
     <div className="space-y-5 xl:sticky xl:top-20 xl:h-fit">
       <Card glow={live}>
         <CardHeader
-          title="Live delegation"
-          subtitle={workflow ? `Started ${timeAgo(workflow.started_at ?? workflow.created_at, now)}` : "Nothing running"}
+          title={t("Live delegation")}
+          subtitle={t(workflow ? `Started ${timeAgo(workflow.started_at ?? workflow.created_at, now)}` : "Nothing running")}
           action={
             workflow && (
               <div className="flex items-center gap-2">
                 <StatusPill status={workflow.status} />
                 {live && (
-                  <Button size="sm" variant="danger" icon={<Square className="size-3" />} unavailable={canCancel ? undefined : "Needs the operator role."} onClick={onCancel}>
-                    Cancel
+                  <Button size="sm" variant="danger" icon={<Square className="size-3" />} unavailable={t(canCancel ? undefined : "Needs the operator role.")} onClick={onCancel}>
+                    {t("Cancel")}
                   </Button>
                 )}
               </div>
             )
           }
         />
-        {!workflow && !loading && <Empty title="No request in this conversation yet" body="When you send a task, the plan, the agents involved and every hand-off appear here as they happen." />}
+        {!workflow && !loading && <Empty title={t("No request in this conversation yet")} body={t("When you send a task, the plan, the agents involved and every hand-off appear here as they happen.")} />}
         {!workflow && loading && <Loading className="py-8" />}
         {workflow && (
           <>
             <div className="grid grid-cols-3 gap-2 border-b border-line/70 px-5 py-3 text-center">
-              <Metric label="Elapsed" value={duration(elapsed(workflow.started_at, workflow.finished_at, now))} />
-              <Metric label="Agent runs" value={String(workflow.tasks.length)} />
-              <Metric label="Tokens" value={compact(workflow.steps.reduce((n, s) => n + s.input_tokens + s.output_tokens, 0))} />
+              <Metric label={t("Elapsed")} value={duration(elapsed(workflow.started_at, workflow.finished_at, now))} />
+              <Metric label={t("Agent runs")} value={String(workflow.tasks.length)} />
+              <Metric label={t("Tokens")} value={compact(workflow.steps.reduce((n, s) => n + s.input_tokens + s.output_tokens, 0))} />
             </div>
             <NetworkGraph edges={edges} agents={agents} active={active} pulses={pulses} showUser height={300} />
             {workflow.plan?.reasoning && (
               <div className="border-t border-line/70 px-5 py-3">
-                <div className="label mb-1">CEO plan</div>
+                <div className="label mb-1">{t("CEO plan")}</div>
                 <p className="text-[12.5px] leading-relaxed text-soft" dir="auto">{workflow.plan.reasoning}</p>
               </div>
             )}
@@ -352,20 +355,20 @@ function DelegationPanel({
 
       {workflow && (
         <Card>
-          <CardHeader title="Tasks" subtitle={workflow.tasks.length ? "Click a task for its report and tool calls" : undefined} />
+          <CardHeader title={t("Tasks")} subtitle={t(workflow.tasks.length ? "Click a task for its report and tool calls" : undefined)} />
           <TaskList
             tasks={workflow.tasks}
-            onOpen={(t) => onOpenTask(t.id)}
-            emptyText={workflow.plan?.direct_response ? "The CEO answered directly; no specialist was needed." : live ? "The CEO is planning…" : "No tasks were created."}
+            onOpen={(row) => onOpenTask(row.id)}
+            emptyText={t(workflow.plan?.direct_response ? "The CEO answered directly; no specialist was needed." : live ? "The CEO is planning…" : "No tasks were created.")}
           />
         </Card>
       )}
 
       {workflow && (
         <Card>
-          <CardHeader title="Hand-offs and tool calls" subtitle="Live events from this run" />
+          <CardHeader title={t("Hand-offs and tool calls")} subtitle={t("Live events from this run")} />
           {feed.length === 0 ? (
-            <Empty title={live ? "Waiting for the first event…" : "No live events in memory for this run"} body={live ? undefined : "Live events are kept only while the backend runs. The stored trace is in the Workflow Monitor."} />
+            <Empty title={t(live ? "Waiting for the first event…" : "No live events in memory for this run")} body={t(live ? undefined : "Live events are kept only while the backend runs. The stored trace is in the Workflow Monitor.")} />
           ) : (
             <ul className="max-h-72 space-y-2 overflow-y-auto p-4">
               {feed.map((e) => (
@@ -377,17 +380,17 @@ function DelegationPanel({
                         <span className="text-muted">→</span>
                         <AgentChip agent={e.recipient ?? ""} />
                         <Badge>{e.kind}</Badge>
-                        <span className="ml-auto text-[10.5px] text-muted">{clock(e.ts)}</span>
+                        <span className="ms-auto text-[10.5px] text-muted">{clock(e.ts)}</span>
                       </div>
                       <p className="mt-1 line-clamp-2 text-muted" dir="auto">{e.text}</p>
                     </div>
                   ) : (
                     <div className="flex flex-wrap items-center gap-1.5">
                       <AgentChip agent={e.agent ?? ""} />
-                      <span className="text-muted">called</span>
+                      <span className="text-muted">{t("called")}</span>
                       <span className="font-mono text-soft">{e.tool}</span>
-                      {e.is_error && <Badge tone="bad">error</Badge>}
-                      <span className="ml-auto text-[10.5px] text-muted">{clock(e.ts)}</span>
+                      {e.is_error && <Badge tone="bad">{t("error")}</Badge>}
+                      <span className="ms-auto text-[10.5px] text-muted">{clock(e.ts)}</span>
                     </div>
                   )}
                 </li>
@@ -396,9 +399,9 @@ function DelegationPanel({
           )}
         </Card>
       )}
-      {workflow && !live && workflow.tasks.some((t) => (t.validation?.approvals.length ?? 0) > 0) && (
-        <Notice tone="warn" title="Actions are waiting for approval" action={<Link href="/approvals"><Button size="sm">Review</Button></Link>}>
-          {agentLabel("ceo")} reported proposals that need a human decision. Nothing has been executed.
+      {workflow && !live && workflow.tasks.some((row) => (row.validation?.approvals.length ?? 0) > 0) && (
+        <Notice tone="warn" title={t("Actions are waiting for approval")} action={<Link href="/approvals"><Button size="sm">{t("Review")}</Button></Link>}>
+          {t(`${agentLabel("ceo")} reported proposals that need a human decision. Nothing has been executed.`)}
         </Notice>
       )}
     </div>

@@ -84,7 +84,7 @@ async def semantic_search(
     for chunk, filename, dtype in (await db.execute(stmt)).all():
         if not chunk.embedding:
             continue
-        score = sum(a * b for a, b in zip(vector, chunk.embedding))
+        score = sum(a * b for a, b in zip(vector, chunk.embedding, strict=True))
         scored.append(
             _result(
                 {

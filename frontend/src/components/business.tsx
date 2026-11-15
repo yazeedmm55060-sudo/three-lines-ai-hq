@@ -9,26 +9,29 @@ import { fullNumber, titleCase } from "@/lib/format";
 import type { DocumentRow } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 import { AgentAvatar, Badge, Button, DemoBadge, Empty, ErrorBox, Loading, StatusPill } from "./ui";
+import { useT } from "@/lib/i18n";
 
 export function ClassifiedBy({ doc }: { doc: Pick<DocumentRow, "classification_method"> }) {
+  const { t } = useT();
   if (!doc.classification_method) return null;
   return doc.classification_method === "llm" ? (
-    <Badge tone="accent" title="Classified by the configured AI model.">AI classified</Badge>
+    <Badge tone="accent" title={t("Classified by the configured AI model.")}>{t("AI classified")}</Badge>
   ) : (
-    <Badge tone="warn" title="Classified by keyword rules because no AI provider was available. Treat the type as a guess.">Keyword rules</Badge>
+    <Badge tone="warn" title={t("Classified by keyword rules because no AI provider was available. Treat the type as a guess.")}>{t("Keyword rules")}</Badge>
   );
 }
 
 /** Where the numbers on a workspace come from, stated on the page itself. */
 export function SourceBadge({ source }: { source?: string | null }) {
+  const { t } = useT();
   if (!source) return null;
   return source.includes("mock") ? (
     <span className="flex items-center gap-2">
       <DemoBadge />
-      <span className="hidden text-xs text-muted sm:inline">Odoo demo adapter, not a real server</span>
+      <span className="hidden text-xs text-muted sm:inline">{t("Odoo demo adapter, not a real server")}</span>
     </span>
   ) : (
-    <Badge tone="ok" title="Read live from the configured Odoo server.">Live Odoo</Badge>
+    <Badge tone="ok" title={t("Read live from the configured Odoo server.")}>{t("Live Odoo")}</Badge>
   );
 }
 
@@ -56,7 +59,13 @@ function cell(row: Record<string, any>, col: Column) {
   if (col.kind === "money") return <span className="num whitespace-nowrap">{fullNumber(Number(v))} <span className="text-[11px] text-muted">{row.currency ?? ""}</span></span>;
   if (col.kind === "number") return <span className="num">{fullNumber(Number(v))}</span>;
   if (col.kind === "date") return <span className="num whitespace-nowrap">{String(v).slice(0, 10)}</span>;
-  return <span dir="auto">{String(v)}</span>;
+  return <Translated text={String(v)} />;
+}
+
+/** Data values such as departments, categories and payment states have Arabic labels; names stay as stored. */
+function Translated({ text }: { text: string }) {
+  const { t } = useT();
+  return <span dir="auto">{t(text)}</span>;
 }
 
 export const ODOO_COLUMNS: Record<string, Column[]> = {
@@ -100,6 +109,7 @@ export const ODOO_COLUMNS: Record<string, Column[]> = {
 
 /** Server-side searchable view of one Odoo resource (GET /api/odoo/{resource}). */
 export function OdooRecords({ resource, pageSize = 25 }: { resource: string; pageSize?: number }) {
+  const { t } = useT();
   const [input, setInput] = useState("");
   const [search, setSearch] = useState("");
   const [offset, setOffset] = useState(0);
@@ -126,19 +136,19 @@ export function OdooRecords({ resource, pageSize = 25 }: { resource: string; pag
     <div>
       <div className="flex flex-wrap items-center gap-3 border-b border-line/70 px-5 py-3">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-          <input className="input pl-9" placeholder={`Search ${titleCase(resource).toLowerCase()}…`} value={input} onChange={(e) => setInput(e.target.value)} aria-label={`Search ${resource}`} />
+          <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+          <input className="input ps-9" placeholder={t(`Search ${titleCase(resource).toLowerCase()}…`)} value={input} onChange={(e) => setInput(e.target.value)} aria-label={t(`Search ${resource}`)} />
         </div>
         {data.data?.mode === "mock" && <DemoBadge />}
-        <span className="num text-xs text-muted">{data.data ? `${data.data.total} total${data.data.mode === "mock" ? " (demo)" : " in Odoo"}` : ""}</span>
+        <span className="num text-xs text-muted">{t(data.data ? `${data.data.total} total${data.data.mode === "mock" ? " (demo)" : " in Odoo"}` : "")}</span>
       </div>
       {data.error && <div className="p-4"><ErrorBox message={data.error} onRetry={data.reload} /></div>}
       {data.loading && !data.data && <Loading />}
-      {data.data && rows.length === 0 && <Empty title={search ? "No records match" : "No records"} />}
+      {data.data && rows.length === 0 && <Empty title={t(search ? "No records match" : "No records")} />}
       {rows.length > 0 && (
         <div className="overflow-x-auto">
           <table className="tbl">
-            <thead><tr>{columns.map((c) => <th key={c.key}>{c.label}</th>)}</tr></thead>
+            <thead><tr>{columns.map((c) => <th key={c.key}>{t(c.label)}</th>)}</tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>{columns.map((c) => <td key={c.key} className="max-w-[280px] truncate">{cell(r, c)}</td>)}</tr>
@@ -148,10 +158,10 @@ export function OdooRecords({ resource, pageSize = 25 }: { resource: string; pag
         </div>
       )}
       <div className="flex items-center justify-between px-5 py-3 text-xs text-muted">
-        <span className="num">{rows.length ? `${offset + 1}–${offset + rows.length}` : "0"}{search ? " (filtered)" : ""}</span>
+        <span className="num">{rows.length ? `${offset + 1}–${offset + rows.length}` : "0"}{t(search ? " (filtered)" : "")}</span>
         <div className="flex gap-2">
-          <Button size="sm" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - pageSize))}>Previous</Button>
-          <Button size="sm" disabled={rows.length < pageSize} onClick={() => setOffset(offset + pageSize)}>Next</Button>
+          <Button size="sm" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - pageSize))}>{t("Previous")}</Button>
+          <Button size="sm" disabled={rows.length < pageSize} onClick={() => setOffset(offset + pageSize)}>{t("Next")}</Button>
         </div>
       </div>
     </div>

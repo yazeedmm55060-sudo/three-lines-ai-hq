@@ -10,6 +10,7 @@ import { useMemo } from "react";
 import { agentColor, agentLabel } from "@/lib/agents";
 import { AGENT_ORDER, nodePosition, type GraphEdge } from "@/lib/graph";
 import { cx } from "./ui";
+import { useT } from "@/lib/i18n";
 
 export interface GraphAgent {
   key: string;
@@ -31,6 +32,7 @@ type AgentNodeData = {
 const NODE_W = 172;
 
 function AgentNode({ data }: NodeProps<Node<AgentNodeData>>) {
+  const { t } = useT();
   const color = agentColor(data.agent);
   return (
     <div className="relative" style={{ width: NODE_W }}>
@@ -55,11 +57,11 @@ function AgentNode({ data }: NodeProps<Node<AgentNodeData>>) {
             className="flex size-8 shrink-0 items-center justify-center rounded-xl text-sm font-semibold"
             style={{ color, background: `${color}22`, border: `1px solid ${color}55` }}
           >
-            {agentLabel(data.agent).slice(0, 1)}
+            {t(agentLabel(data.agent)).slice(0, 1)}
           </span>
           <div className="min-w-0 leading-tight">
-            <div className="truncate text-[13px] font-semibold text-fg">{data.name}</div>
-            <div className="truncate text-[10.5px] text-muted">{data.enabled ? (data.active ? "Working now" : data.title) : "Disabled"}</div>
+            <div className="truncate text-[13px] font-semibold text-fg">{t(data.name)}</div>
+            <div className="truncate text-[10.5px] text-muted">{t(data.enabled ? (data.active ? "Working now" : data.title) : "Disabled")}</div>
           </div>
         </div>
       </div>
@@ -95,6 +97,7 @@ export function NetworkGraph({
   onSelect?: (agent: string | null) => void;
   height?: number;
 }) {
+  const { t } = useT();
   const touched = useMemo(() => {
     const s = new Set<string>();
     edges.forEach((e) => {
@@ -122,7 +125,7 @@ export function NetworkGraph({
         connectable: false,
         data: {
           agent: key,
-          name: key === "user" ? "You" : (a?.name ?? agentLabel(key)),
+          name: t(key === "user" ? "You" : (a?.name ?? agentLabel(key))),
           title: key === "user" ? "Request origin" : (a?.title ?? ""),
           enabled: key === "user" ? true : (a?.enabled ?? true),
           active: active.has(key),
@@ -177,7 +180,7 @@ export function NetworkGraph({
   }, [edges, pulses, showUser]);
 
   return (
-    <div style={{ height }} className="relative w-full">
+    <div style={{ height }} className="relative w-full" dir="ltr">
       <ReactFlow
         nodes={nodes}
         edges={flowEdges}
@@ -200,7 +203,7 @@ export function NetworkGraph({
       {edges.length === 0 && !showUser && (
         <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center">
           <span className="rounded-full border border-line bg-panel/90 px-4 py-1.5 text-xs text-muted">
-            No agent communication recorded yet. Links appear when a request runs.
+            {t("No agent communication recorded yet. Links appear when a request runs.")}
           </span>
         </div>
       )}

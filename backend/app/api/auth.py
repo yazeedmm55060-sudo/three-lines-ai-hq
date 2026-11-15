@@ -131,8 +131,8 @@ async def me(user: User = Depends(get_current_user)):
 
 
 @router.post("/change-password")
-async def change_password(body: PasswordBody, request: Request, user: User = Depends(get_current_user),
-                          db: AsyncSession = Depends(get_db)):
+async def change_password(body: PasswordBody, request: Request, response: Response,
+                          user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     if not verify_password(body.current_password, user.password_hash):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "The current password is wrong.")
     validate_new_password(body.new_password)
@@ -140,4 +140,6 @@ async def change_password(body: PasswordBody, request: Request, user: User = Dep
     db.add(user)
     audit_user(db, user, "auth.password_changed", ip=client_ip(request))
     await db.commit()
+    # Every session issued with the old password is now invalid; this browser gets a fresh one.
+    _set_cookie(response, create_session_token(user))
     return {"ok": True}

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 470" width="1160" height="470" font-family="Segoe UI, Tahoma, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7d879e"/>
+    </marker>
+  </defs>
+  <rect width="1160" height="470" rx="18" fill="#090d19"/>
+  <text x="32" y="44" fill="#e8ebf4" font-size="22" font-weight="700">How one request flows · كيف يمشي الطلب</text>
+  <text x="32" y="68" fill="#7d879e" font-size="14">LangGraph: plan → dispatch (parallel, by dependency) → validate → consolidate</text>
+
+  <!-- user -->
+  <rect x="32" y="180" width="120" height="70" rx="12" fill="#111830" stroke="#94a3b8"/>
+  <text x="92" y="210" fill="#e8ebf4" font-size="14" font-weight="600" text-anchor="middle">You · أنت</text>
+  <text x="92" y="230" fill="#7d879e" font-size="11.5" text-anchor="middle">request (AR / EN)</text>
+
+  <!-- plan -->
+  <rect x="190" y="160" width="160" height="110" rx="12" fill="#111830" stroke="#a78bfa"/>
+  <text x="270" y="188" fill="#a78bfa" font-size="14.5" font-weight="700" text-anchor="middle">1 · CEO plans</text>
+  <text x="270" y="210" fill="#b4bcd0" font-size="11.5" text-anchor="middle">submit_plan</text>
+  <text x="270" y="228" fill="#7d879e" font-size="11.5" text-anchor="middle">subtasks + depends_on</text>
+  <text x="270" y="246" fill="#7d879e" font-size="11.5" text-anchor="middle">plan is validated in code</text>
+
+  <!-- dispatch -->
+  <rect x="390" y="100" width="360" height="250" rx="12" fill="#111830" stroke="#7c8cff"/>
+  <text x="570" y="128" fill="#7c8cff" font-size="14.5" font-weight="700" text-anchor="middle">2 · Dispatch · التوزيع</text>
+  <rect x="410" y="146" width="150" height="46" rx="9" fill="#34d39922" stroke="#34d399"/>
+  <text x="485" y="166" fill="#e8ebf4" font-size="13" text-anchor="middle">Finance</text>
+  <text x="485" y="182" fill="#7d879e" font-size="10.5" text-anchor="middle">finance_summary · odoo_search</text>
+  <rect x="580" y="146" width="150" height="46" rx="9" fill="#f472b622" stroke="#f472b6"/>
+  <text x="655" y="166" fill="#e8ebf4" font-size="13" text-anchor="middle">HR</text>
+  <text x="655" y="182" fill="#7d879e" font-size="10.5" text-anchor="middle">hr_summary</text>
+  <text x="570" y="212" fill="#7d879e" font-size="11" text-anchor="middle">run in parallel · بالتوازي</text>
+  <rect x="410" y="226" width="150" height="46" rx="9" fill="#60a5fa22" stroke="#60a5fa"/>
+  <text x="485" y="246" fill="#e8ebf4" font-size="13" text-anchor="middle">Documents</text>
+  <text x="485" y="262" fill="#7d879e" font-size="10.5" text-anchor="middle">asked by Finance (ask_agent)</text>
+  <line x1="485" y1="192" x2="485" y2="224" stroke="#38d6ee" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <rect x="580" y="226" width="150" height="46" rx="9" fill="#fb923c22" stroke="#fb923c"/>
+  <text x="655" y="246" fill="#e8ebf4" font-size="13" text-anchor="middle">Operations</text>
+  <text x="655" y="262" fill="#7d879e" font-size="10.5" text-anchor="middle">waits for Finance (depends_on)</text>
+  <line x1="560" y1="180" x2="600" y2="226" stroke="#7d879e" stroke-width="1.4" marker-end="url(#a)"/>
+  <text x="570" y="300" fill="#fbbf24" font-size="11.5" text-anchor="middle">propose_action → Approval Center (never executes)</text>
+  <text x="570" y="320" fill="#7d879e" font-size="11" text-anchor="middle">retries on 429/5xx/timeout · stops at depth, call and token limits</text>
+  <text x="570" y="338" fill="#7d879e" font-size="11" text-anchor="middle">cancellation checked before every model and tool call</text>
+
+  <!-- validate -->
+  <rect x="790" y="160" width="150" height="110" rx="12" fill="#111830" stroke="#34d399"/>
+  <text x="865" y="188" fill="#34d399" font-size="14.5" font-weight="700" text-anchor="middle">3 · Validate</text>
+  <text x="865" y="210" fill="#b4bcd0" font-size="11.5" text-anchor="middle">evidence check</text>
+  <text x="865" y="228" fill="#7d879e" font-size="11" text-anchor="middle">uncited "verified"</text>
+  <text x="865" y="246" fill="#7d879e" font-size="11" text-anchor="middle">→ assumption</text>
+
+  <!-- consolidate -->
+  <rect x="980" y="160" width="150" height="110" rx="12" fill="#111830" stroke="#a78bfa"/>
+  <text x="1055" y="188" fill="#a78bfa" font-size="14.5" font-weight="700" text-anchor="middle">4 · CEO answers</text>
+  <text x="1055" y="210" fill="#b4bcd0" font-size="11.5" text-anchor="middle">one Markdown answer</text>
+  <text x="1055" y="228" fill="#7d879e" font-size="11" text-anchor="middle">+ saved report</text>
+  <text x="1055" y="246" fill="#7d879e" font-size="11" text-anchor="middle">+ pending approvals</text>
+
+  <g stroke="#7d879e" stroke-width="1.8" marker-end="url(#a)">
+    <line x1="152" y1="215" x2="188" y2="215"/>
+    <line x1="350" y1="215" x2="388" y2="215"/>
+    <line x1="750" y1="215" x2="788" y2="215"/>
+    <line x1="940" y1="215" x2="978" y2="215"/>
+  </g>
+
+  <!-- live events -->
+  <rect x="190" y="380" width="940" height="56" rx="12" fill="#0c1120" stroke="#38d6ee" stroke-dasharray="6 4"/>
+  <text x="660" y="404" fill="#38d6ee" font-size="13.5" font-weight="600" text-anchor="middle">Every step is stored (workflow_steps, tasks, agent_tool_calls) and streamed live over WebSocket</text>
+  <text x="660" y="424" fill="#7d879e" font-size="12" text-anchor="middle">كل خطوة تنحفظ في قاعدة البيانات وتنبث مباشرة للواجهة</text>
+</svg>

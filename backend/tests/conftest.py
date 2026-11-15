@@ -21,7 +21,13 @@ os.environ.update(
         "SECRET_KEY": "test-secret-key-test-secret-key-test-secret-key",
         "ANTHROPIC_API_KEY": "",
         "OPENAI_API_KEY": "",
+        "OPENAI_BASE_URL": "",
+        "OPENAI_DEFAULT_MODEL": "gpt-5",
         "DEFAULT_PROVIDER": "anthropic",
+        "LLM_MAX_TOKENS": "16000",
+        "MAX_PARALLEL_AGENTS": "3",
+        "MAX_RETRIES": "2",
+        "MAX_TOOL_ROUNDS": "8",
         "ODOO_MODE": "mock",
         "ODOO_ALLOW_WRITE": "false",
         "ODOO_URL": "",
@@ -110,13 +116,50 @@ def say(text: str) -> LLMTurn:
                    stop_reason="end", model="scripted-test-model")
 
 
+def _reset_pg_test_database(url: str) -> None:
+    """Drop and rebuild the schema of a *test* PostgreSQL database, then run the migrations.
+
+    Opt-in: set AIHQ_TEST_PG_URL (e.g. postgresql+asyncpg://aihq:...@127.0.0.1:5432/aihq_test).
+    Refuses any database whose name does not end in _test, so the real one is never touched."""
+    import asyncio
+
+    import asyncpg
+    from alembic import command
+    from alembic.config import Config
+    from sqlalchemy.engine import make_url
+
+    name = make_url(url).database or ""
+    if not name.endswith("_test"):
+        raise RuntimeError(f"AIHQ_TEST_PG_URL must point at a database ending in _test, not {name!r}")
+
+    async def reset() -> None:
+        conn = await asyncpg.connect(url.replace("postgresql+asyncpg://", "postgresql://"))
+        try:
+            await conn.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
+        finally:
+            await conn.close()
+
+    asyncio.run(reset())
+    backend = Path(__file__).resolve().parents[1]
+    cfg = Config(str(backend / "alembic.ini"))
+    cfg.set_main_option("script_location", str(backend / "alembic"))
+    cfg.set_main_option("sqlalchemy.url", url)
+    command.upgrade(cfg, "head")
+
+
 @pytest.fixture(scope="module")
 def client(tmp_path_factory):
     """A fresh app + database per test module, with the first admin already signed in."""
     from fastapi.testclient import TestClient
 
-    db_file = tmp_path_factory.mktemp("db") / "test.sqlite3"
-    os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{db_file.as_posix()}"
+    pg_url = os.environ.get("AIHQ_TEST_PG_URL")
+    if pg_url:
+        # Real PostgreSQL + pgvector: a fresh schema per module, built by the Alembic migrations.
+        _reset_pg_test_database(pg_url)
+        os.environ["DATABASE_URL"] = pg_url
+    else:
+        db_file = tmp_path_factory.mktemp("db") / "test.sqlite3"
+        os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{db_file.as_posix()}"
     from app.config import get_settings
     from app.documents import embeddings
     from app.odoo import service as odoo_service

@@ -18,6 +18,7 @@ from ..odoo.base import RESOURCES, OdooError
 from ..orchestration.manager import manager
 from ..providers.registry import any_provider_configured
 from ..security import client_ip, get_current_user, require_role
+from .serializers import iso
 
 router = APIRouter(prefix="/api", tags=["business"])
 
@@ -205,7 +206,7 @@ async def dashboard(db: AsyncSession = Depends(get_db), user: User = Depends(get
         "finance": finance_card,
         "recent_workflows": [
             {"id": str(w.id), "request": w.request[:140], "status": w.status,
-             "created_at": w.created_at.isoformat(), "agent_calls": w.agent_calls}
+             "created_at": iso(w.created_at), "agent_calls": w.agent_calls}
             for w in recent_rows[:6]
         ],
     }

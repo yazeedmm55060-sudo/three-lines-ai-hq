@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     )
 
     environment: Literal["development", "test", "production"] = "development"
-    database_url: str = "postgresql+asyncpg://aihq:change-me@localhost:5432/aihq"
+    database_url: str = "postgresql+asyncpg://aihq:change-me@127.0.0.1:5432/aihq"
     secret_key: SecretStr = SecretStr("")
     session_minutes: int = 720
     cors_origins: str = "http://localhost:3000"
@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     default_provider: Literal["anthropic", "openai"] = "anthropic"
     anthropic_default_model: str = "claude-opus-5-5"
     openai_default_model: str = "gpt-5"
+    # Empty = api.openai.com. Any OpenAI-compatible Chat Completions endpoint works, e.g. Groq
+    # (https://api.groq.com/openai/v1) or Google Gemini (https://generativelanguage.googleapis.com/v1beta/openai/).
+    openai_base_url: str = ""
     anthropic_refusal_fallback: bool = True
     llm_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
     llm_max_tokens: int = Field(16000, ge=1024, le=64000)

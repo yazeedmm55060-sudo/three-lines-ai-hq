@@ -56,6 +56,15 @@ async function request<T>(method: string, path: string, body?: unknown, isForm =
     try {
       const data = await response.json();
       if (typeof data?.detail === "string") detail = data.detail;
+      // FastAPI validation errors (422) are a list of {loc, msg}: show them instead of a bare status code.
+      else if (Array.isArray(data?.detail) && data.detail.length)
+        detail = data.detail
+          .slice(0, 3)
+          .map((e: { loc?: unknown[]; msg?: string }) => {
+            const field = (e.loc ?? []).filter((p) => p !== "body").join(".");
+            return field ? `${field}: ${e.msg ?? "invalid"}` : (e.msg ?? "invalid");
+          })
+          .join("; ");
     } catch {
       /* non-JSON error body */
     }

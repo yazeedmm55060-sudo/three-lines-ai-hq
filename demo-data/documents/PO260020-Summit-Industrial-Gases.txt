@@ -1,0 +1,15 @@
+FICTIONAL DEMO DOCUMENT, FOR DEMONSTRATION ONLY — وثيقة تجريبية وهمية
+PURCHASE ORDER PO260020
+Date: 2026-08-25    Vendor: Summit Industrial Gases    Ship to: Company warehouse, Dammam
+Payment terms: 45 days    Currency: SAR    Expected delivery: 2026-09-15
+
+Line  Item                                         Qty   Unit price   Amount
+1     Nitrogen cylinder, 50 L, aviation grade        40        380.00    15,200.00
+2     Breathing oxygen cylinder refill, 40 cu ft     60        210.00    12,600.00
+3     Tyre inflation nitrogen cart service            4      2,750.00    11,000.00
+4     Cylinder hydrostatic test and certification     30        145.00     4,350.00
+
+Subtotal 43,150.00    VAT 15% 6,472.50    Total 49,622.50 SAR
+
+Notes: Each cylinder must be delivered with a certificate of conformity. Late delivery is handled under the vendor's general terms; partial deliveries require the buyer's written approval.
+Approved by: Supply Chain — Buyer

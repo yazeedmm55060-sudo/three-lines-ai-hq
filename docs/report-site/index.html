@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>THREE LINES AI HQ — تقرير المشروع</title>
+  <meta name="description" content="تقرير تقني عن نظام تشغيل الشركة متعدد الوكلاء THREE LINES AI HQ" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="style.css?v=6" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow a"></div><div class="bg-glow b"></div><div class="bg-glow c"></div>
+  <div class="progress" id="progress"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" style="color:inherit;text-decoration:none">
+      <div class="logo"><img src="assets/logo.png" alt="" width="26" height="26" /></div>
+      <div>THREE LINES <small>AI HQ · Report</small></div>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#idea" data-en="Idea">الفكرة</a>
+      <a href="#live" data-en="Live run">تشغيل حقيقي</a>
+      <a href="#arch" data-en="Architecture">المعمارية</a>
+      <a href="#flow" data-en="Workflow">سير الطلب</a>
+      <a href="#agents" data-en="Agents">الوكلاء</a>
+      <a href="#evidence" data-en="Evidence">الأدلة</a>
+      <a href="#tour" data-en="Interface">الواجهة</a>
+      <a href="#lang" data-en="Arabic/English">عربي/إنجليزي</a>
+      <a href="#security" data-en="Security">الأمان</a>
+      <a href="#quality" data-en="Quality">الجودة</a>
+      <a href="#run" data-en="Run it">التشغيل</a>
+    </nav>
+    <button class="lang-btn" id="langBtn" type="button">English</button>
+  </header>
+
+  <main id="top">
+    <!-- ================================================================ HERO -->
+    <section class="hero">
+      <canvas id="particles" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-text">
+            <span class="kicker reveal" data-en="Technical project report · November 2026">تقرير تقني عن المشروع · نوفمبر 2026</span>
+            <h1 class="reveal d1">THREE LINES <span class="grad ai">AI HQ</span></h1>
+            <p class="sub reveal d2"><span data-en="A company operating system where six AI agents">نظام تشغيل للشركة فيه ستة وكلاء ذكاء اصطناعي</span>
+              <br /><span class="typed" id="typed"></span></p>
+            <div class="cta reveal d3">
+              <a class="btn primary" href="#live" data-en="▶ See a real run">▶ شاهد تشغيلاً حقيقياً</a>
+              <a class="btn" href="#arch" data-en="How it is built">كيف بُني</a>
+            </div>
+          </div>
+          <div class="hero-logo" aria-label="THREE LINES" role="img">
+            <span class="halo"></span>
+            <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+            <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
+            <img src="assets/logo.png" alt="شعار THREE LINES" width="512" height="512" />
+          </div>
+        </div>
+        <div class="stats">
+          <div class="card stat reveal d1"><b class="grad" data-count="6">0</b><span data-en="AI agents">وكلاء ذكاء اصطناعي</span></div>
+          <div class="card stat reveal d2"><b class="grad" data-count="9">0</b><span data-en="agent tools">أدوات للوكلاء</span></div>
+          <div class="card stat reveal d3"><b class="grad" data-count="13">0</b><span data-en="interface pages">صفحة في الواجهة</span></div>
+          <div class="card stat reveal d4"><b class="grad" data-count="51">0</b><span data-en="API routes">مسار API</span></div>
+          <div class="card stat reveal d5"><b class="grad" data-count="88">0</b><span data-en="passing backend tests">اختبار ناجح للخادم</span></div>
+          <div class="card stat reveal d5"><b class="grad" data-count="1016">0</b><span data-en="Arabic translations">ترجمة عربية</span></div>
+        </div>
+      </div>
+      <div class="scroll-hint" aria-hidden="true"></div>
+    </section>
+
+    <!-- ================================================================ IDEA -->
+    <section id="idea">
+      <div class="wrap">
+        <span class="kicker reveal" data-en="The idea">الفكرة</span>
+        <h2 class="title reveal" data-en="One request, a team of specialists, <span class='grad'>one honest answer</span>">طلب واحد، فريق مختصين، <span class="grad">وجواب واحد صادق</span></h2>
+        <p class="lead reveal" data-en="You write a request in plain Arabic or English. A CEO agent plans it, hands parts to the finance, HR, legal, documents and operations agents, checks what they bring back, and writes one answer that separates verified facts from assumptions. Everything runs on your own computer.">
+          تكتب طلبك بالعربي أو الإنجليزي. الوكيل التنفيذي يخطط له، ويوزّع أجزاءه على وكلاء المالية والموارد البشرية والقانوني والمستندات والعمليات، ثم يتحقق مما رجعوا به، ويكتب جواباً واحداً يفصل الحقائق الموثّقة عن الافتراضات. وكل هذا يعمل على جهازك أنت.</p>
+        <div class="grid">
+          <div class="card feature reveal d1"><div class="ico">🧠</div><h3 data-en="Agents that cooperate">وكلاء يتعاونون</h3>
+            <p data-en="Built with LangGraph: plan, dispatch in parallel by dependency, validate, consolidate. Agents may also consult each other, within limits.">مبني على LangGraph: تخطيط، ثم توزيع متوازٍ حسب الاعتماديات، ثم تحقق، ثم دمج. والوكلاء يستشيرون بعضهم ضمن حدود.</p></div>
+          <div class="card feature reveal d2"><div class="ico">🔎</div><h3 data-en="No invented answers">لا إجابات مختلقة</h3>
+            <p data-en="Every finding carries its evidence. A claim the agent cannot back with a passage it actually read is downgraded to an assumption — in code, not by asking the model nicely.">كل نتيجة معها دليلها. أي معلومة لا يدعمها مقطع قرأه الوكيل فعلاً تُخفَّض إلى «افتراض» بالكود، وليس بالرجاء من النموذج.</p></div>
+          <div class="card feature reveal d3"><div class="ico">🛡️</div><h3 data-en="Humans decide">القرار للإنسان</h3>
+            <p data-en="Agents can only propose changes to Odoo or payments. An administrator approves or rejects them in the approval centre, and every decision is audited.">الوكلاء يقترحون فقط أي تغيير في Odoo أو أي دفعة. المدير يوافق أو يرفض في مركز الموافقات، وكل قرار مسجّل في سجل التدقيق.</p></div>
+          <div class="card feature reveal d4"><div class="ico">🏠</div><h3 data-en="Local and private">محلي وخاص</h3>
+            <p data-en="PostgreSQL in Docker, a local multilingual embedding model, and a web interface on localhost. The only thing that leaves the machine is the model call itself.">PostgreSQL داخل Docker، ونموذج فهرسة متعدد اللغات محلي، وواجهة ويب على localhost. الشيء الوحيد الذي يخرج من الجهاز هو استدعاء نموذج الذكاء الاصطناعي نفسه.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ LIVE RUN -->
+    <section id="live">
+      <div class="wrap">
+        <span class="kicker reveal" data-en="Real, not a mock-up">حقيقي وليس تصميماً</span>
+        <h2 class="title reveal" data-en="A real request, <span class='grad'>recorded while the agents worked</span>">طلب حقيقي، <span class="grad">مسجّل أثناء عمل الوكلاء</span></h2>
+        <p class="lead reveal" data-en="This animation is a timelapse captured from the running system: an Arabic question sent to the CEO agent, running on Groq's free tier (model openai/gpt-oss-120b). Nothing in it is staged.">
+          هذه الصورة المتحركة مسجّلة من النظام وهو يعمل: سؤال عربي أُرسل للوكيل التنفيذي، يعمل على Groq المجاني (النموذج openai/gpt-oss-120b). لا شيء فيها مُعدّ مسبقاً.</p>
+        <div class="grid two">
+          <div class="frame reveal">
+            <div class="bar"><i></i><i></i><i></i><div class="url">localhost:3000/command</div></div>
+            <img id="liveImg" src="assets/anim/live.webp" alt="تسجيل متحرك لطلب حقيقي في مركز الأوامر" loading="lazy" />
+          </div>
+          <div class="card answer reveal d2">
+            <span class="live-badge" data-en="Answer from an earlier real run">جواب من تشغيل حقيقي سابق</span>
+            <h4 style="margin-top:14px" data-en="“How much does Najd Aviation Services owe us overdue, and what does the maintenance agreement say about late-payment penalties?”">«كم المبالغ المتأخرة على شركة نجد لخدمات الطيران، وماذا تقول اتفاقية الصيانة عن غرامة التأخير؟»</h4>
+            <ul>
+              <li data-en="<b>Finance agent</b> read the invoices from Odoo: one invoice, INV/2026/0014, is partly paid and not yet due, so nothing is overdue today. <span class='tag s'>system_data</span>"><b>وكيل المالية</b> قرأ الفواتير من Odoo: فاتورة واحدة INV/2026/0014 مدفوعة جزئياً ولم يحن استحقاقها، فلا توجد مبالغ متأخرة اليوم. <span class="tag s">system_data</span></li>
+              <li data-en="<b>Legal agent</b> cited the agreement: 1.5% per month on late amounts, and the right to stop accepting work orders after 60 days with 10 days’ written notice. <span class='tag v'>verified_document</span>"><b>الوكيل القانوني</b> استشهد بالاتفاقية: غرامة 1.5% شهرياً على المتأخر، وحق إيقاف أوامر العمل بعد 60 يوماً بإشعار كتابي مدته 10 أيام. <span class="tag v">verified_document</span></li>
+              <li data-en="I checked the invoice against the demo data myself afterwards: the agent’s figures were correct.">تحققت بعدها من الفاتورة في البيانات التجريبية بنفسي: أرقام الوكيل كانت صحيحة.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ ARCHITECTURE -->
+    <section id="arch">
+      <div class="wrap">
+        <span class="kicker reveal" data-en="Architecture">المعمارية</span>
+        <h2 class="title reveal" data-en="Four layers, <span class='grad'>one machine</span>">أربع طبقات، <span class="grad">جهاز واحد</span></h2>
+        <p class="lead reveal" data-en="The moving dashes show the direction data travels. Hover a box to highlight it.">الخطوط المتحركة تبيّن اتجاه انتقال البيانات. مرّر المؤشر على أي صندوق لإبرازه.</p>
+        <div class="card diagram reveal">
+          <svg viewBox="0 0 1100 560" role="img" aria-label="Architecture diagram">
+            <defs>
+              <linearGradient id="gA" x1="0" x2="1"><stop offset="0" stop-color="#7c8cff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+              <linearGradient id="gC" x1="0" x2="1"><stop offset="0" stop-color="#38d6ee"/><stop offset="1" stop-color="#7c8cff"/></linearGradient>
+              <filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>
+            </defs>
+            <!-- user -->
+            <g class="node-box"><rect x="470" y="14" width="160" height="58" rx="14" fill="#0f1630" stroke="#38d6ee" stroke-opacity=".6"/>
+              <text x="550" y="40" fill="#eef1fb" font-size="16" text-anchor="middle" font-weight="600">Browser</text>
+              <text x="550" y="60" fill="#8a94b2" font-size="12" text-anchor="middle">Arabic · English · RTL</text></g>
+            <!-- frontend -->
+            <g class="node-box"><rect x="350" y="110" width="400" height="76" rx="16" fill="#0f1630" stroke="url(#gC)" stroke-width="1.5"/>
+              <text x="550" y="140" fill="#eef1fb" font-size="17" text-anchor="middle" font-weight="700">Next.js 16 · React 19 · Tailwind 4</text>
+              <text x="550" y="164" fill="#8a94b2" font-size="12.5" text-anchor="middle">13 pages · React Flow · Recharts · Framer Motion · i18n (1,016 keys)</text></g>
+            <!-- backend -->
+            <g class="node-box"><rect x="250" y="226" width="600" height="86" rx="16" fill="#0f1630" stroke="url(#gA)" stroke-width="1.5"/>
+              <text x="550" y="258" fill="#eef1fb" font-size="18" text-anchor="middle" font-weight="700">FastAPI · 51 routes · WebSocket /ws</text>
+              <text x="550" y="284" fill="#8a94b2" font-size="12.5" text-anchor="middle">auth (argon2 + signed cookie) · roles · approvals · audit · documents · Odoo adapter</text></g>
+            <!-- langgraph -->
+            <g class="node-box"><rect x="60" y="356" width="440" height="96" rx="16" fill="#0f1630" stroke="#a78bfa" stroke-opacity=".7"/>
+              <text x="280" y="388" fill="#eef1fb" font-size="17" text-anchor="middle" font-weight="700">LangGraph orchestration</text>
+              <text x="280" y="412" fill="#8a94b2" font-size="12.5" text-anchor="middle">plan → dispatch → validate → consolidate</text>
+              <text x="280" y="434" fill="#8a94b2" font-size="12.5" text-anchor="middle">CEO + 5 specialists · 9 tools · guard rails in code</text></g>
+            <!-- data -->
+            <g class="node-box"><rect x="600" y="356" width="440" height="96" rx="16" fill="#0f1630" stroke="#34d399" stroke-opacity=".7"/>
+              <text x="820" y="388" fill="#eef1fb" font-size="17" text-anchor="middle" font-weight="700">PostgreSQL 17 + pgvector 0.8</text>
+              <text x="820" y="412" fill="#8a94b2" font-size="12.5" text-anchor="middle">14 tables · Alembic migrations · HNSW index</text>
+              <text x="820" y="434" fill="#8a94b2" font-size="12.5" text-anchor="middle">local multilingual embeddings (384 dims)</text></g>
+            <!-- externals -->
+            <g class="node-box"><rect x="40" y="490" width="250" height="56" rx="14" fill="#0f1630" stroke="#fbbf24" stroke-opacity=".6"/>
+              <text x="165" y="514" fill="#eef1fb" font-size="15" text-anchor="middle" font-weight="600">LLM provider</text>
+              <text x="165" y="534" fill="#8a94b2" font-size="12" text-anchor="middle">Groq (free) · Claude · OpenAI</text></g>
+            <g class="node-box"><rect x="310" y="490" width="220" height="56" rx="14" fill="#0f1630" stroke="#fbbf24" stroke-opacity=".6"/>
+              <text x="420" y="514" fill="#eef1fb" font-size="15" text-anchor="middle" font-weight="600">Odoo ERP</text>
+              <text x="420" y="534" fill="#8a94b2" font-size="12" text-anchor="middle">demo data · live (read-only)</text></g>
+            <g class="node-box"><rect x="720" y="490" width="200" height="56" rx="14" fill="#0f1630" stroke="#34d399" stroke-opacity=".5"/>
+              <text x="820" y="514" fill="#eef1fb" font-size="15" text-anchor="middle" font-weight="600">Docker</text>
+              <text x="820" y="534" fill="#8a94b2" font-size="12" text-anchor="middle">aihq-postgres</text></g>
+            <!-- flows -->
+            <path class="flow" d="M550 72 V110" stroke="#38d6ee" stroke-width="2" fill="none"/>
+            <path class="flow" d="M520 186 V226" stroke="#38d6ee" stroke-width="2" fill="none"/>
+            <path class="flow slow" d="M580 226 V186" stroke="#7c8cff" stroke-width="2" fill="none"/>
+            <path class="flow" d="M400 312 C400 335 300 335 280 356" stroke="#a78bfa" stroke-width="2" fill="none"/>
+            <path class="flow" d="M700 312 C700 335 800 335 820 356" stroke="#34d399" stroke-width="2" fill="none"/>
+            <path class="flow slow" d="M500 404 H600" stroke="#34d399" stroke-width="2" fill="none"/>
+            <path class="flow" d="M200 452 V490" stroke="#fbbf24" stroke-width="2" fill="none"/>
+            <path class="flow" d="M380 452 L410 490" stroke="#fbbf24" stroke-width="2" fill="none"/>
+            <path class="flow slow" d="M820 452 V490" stroke="#34d399" stroke-width="2" fill="none"/>
+            <!-- live event pulse dots -->
+            <circle r="5" fill="#38d6ee"><animateMotion dur="2.4s" repeatCount="indefinite" path="M580 226 V186"/></circle>
+            <circle r="5" fill="#a78bfa"><animateMotion dur="3s" repeatCount="indefinite" path="M400 312 C400 335 300 335 280 356"/></circle>
+            <circle r="5" fill="#34d399"><animateMotion dur="3.4s" repeatCount="indefinite" path="M700 312 C700 335 800 335 820 356"/></circle>
+            <circle r="5" fill="#fbbf24"><animateMotion dur="2.2s" repeatCount="indefinite" path="M200 452 V490"/></circle>
+            <circle class="pulse" cx="760" cy="244" r="5" fill="#34d399"/>
+          </svg>
+          <div class="legend"><span class="c" data-en="requests and live events">الطلبات والأحداث المباشرة</span><span data-en="orchestration">التنسيق</span><span class="g" data-en="storage and search">التخزين والبحث</span><span class="y" data-en="external systems">الأنظمة الخارجية</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ WORKFLOW -->
+    <section id="flow">
+      <div class="wrap">
+        <span class="kicker reveal" data-en="Inside one request">داخل طلب واحد</span>
+        <h2 class="title reveal" data-en="Four steps, <span class='grad'>played automatically</span>">أربع خطوات، <span class="grad">تُعرض تلقائياً</span></h2>
+        <p class="lead reveal" data-en="The LangGraph graph every request goes through. Click a step to stop the animation and read it.">الرسم الذي يمر به كل طلب في LangGraph. اضغط أي خطوة لإيقاف العرض وقراءتها.</p>
+        <div class="card stepper reveal" id="stepper">
+          <div class="steps">
+            <div class="bar-fill" id="barFill"></div>
+            <button class="step" data-i="0" type="button"><div class="dot">🧭</div><b data-en="Plan">التخطيط</b><small>plan</small></button>
+            <button class="step" data-i="1" type="button"><div class="dot">⚡</div><b data-en="Dispatch">التوزيع</b><small>dispatch</small></button>
+            <button class="step" data-i="2" type="button"><div class="dot">🔍</div><b data-en="Validate">التحقق</b><small>validate</small></button>
+            <button class="step" data-i="3" type="button"><div class="dot">📝</div><b data-en="Consolidate">الدمج</b><small>consolidate</small></button>
+          </div>
+          <div class="step-detail" id="stepDetail"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ AGENTS -->
+    <section id="agents">
+      <div class="wrap">
+        <span class="kicker reveal" data-en="The team">الفريق</span>
+        <h2 class="title reveal" data-en="Six agents, <span class='grad'>each with its own tools</span>">ستة وكلاء، <span class="grad">لكل واحد أدواته</span></h2>
+        <p class="lead reveal" data-en="Each agent only gets the tools its role needs, and every tool checks again at call time that this agent may touch the resource it names.">كل وكيل يأخذ الأدوات التي يحتاجها دوره فقط، وكل أداة تتحقق مرة أخرى وقت الاستدعاء أن هذا الوكيل مسموح له بالمورد الذي يطلبه.</p>
+        <div class="grid two">
+          <div class="orbit-wrap reveal" id="orbit">
+            <svg viewBox="0 0 400 400" aria-hidden="true">
+              <circle cx="200" cy="200" r="150" fill="none" stroke="rgba(124,140,255,.18)" stroke-dasharray="4 8" class="orbit-ring"/>
+              <circle cx="200" cy="200" r="96" fill="none" stroke="rgba(56,214,238,.12)"/>
+              <g id="spokes"></g>
+            </svg>
+          </div>
+          <div class="agent-list">
+            <div class="card agent-card reveal d1"><div class="av">👑</div><div><h4 data-en="CEO agent — the orchestrator">الوكيل التنفيذي — المنسّق</h4><p data-en="Receives every request, splits it into tasks, assigns specialists and writes the final answer. It has no data tools of its own.">يستقبل كل طلب، ويقسّمه إلى مهام، ويوزّعها على المختصين، ويكتب الجواب النهائي. ليس له أدوات بيانات خاصة.</p><code>submit_plan</code></div></div>
+            <div class="card agent-card reveal d2"><div class="av">💰</div><div><h4 data-en="Finance">المالية</h4><p data-en="Receivables, payables, cash, invoices, expenses, margins.">الذمم المدينة والدائنة، والسيولة، والفواتير، والمصاريف، والهوامش.</p><code>finance_summary · odoo_search · propose_action · ask_agent</code></div></div>
+            <div class="card agent-card reveal d3"><div class="av">👥</div><div><h4 data-en="HR">الموارد البشرية</h4><p data-en="Headcount, departments, tenure, hiring, expense claims, HR policy.">عدد الموظفين، والأقسام، ومدة الخدمة، والتوظيف، والمطالبات، وسياسات الموارد البشرية.</p><code>hr_summary · odoo_search · propose_action · ask_agent</code></div></div>
+            <div class="card agent-card reveal d3"><div class="av">⚖️</div><div><h4 data-en="Legal">القانوني</h4><p data-en="Contract terms, obligations, deadlines and legal risk in the documents.">بنود العقود، والالتزامات، والمواعيد، والمخاطر القانونية في المستندات.</p><code>search_documents · read_document · list_documents · odoo_search · propose_action · ask_agent</code></div></div>
+            <div class="card agent-card reveal d4"><div class="av">📚</div><div><h4 data-en="Documents">المستندات</h4><p data-en="Finds and reads company documents and answers what they state, with sources.">يبحث في مستندات الشركة ويقرؤها ويجيب بما تنص عليه مع المصدر.</p><code>search_documents · read_document · list_documents</code></div></div>
+            <div class="card agent-card reveal d5"><div class="av">⚙️</div><div><h4 data-en="Operations">العمليات</h4><p data-en="Projects, delivery risk, purchase and sales orders, vendors.">المشاريع، ومخاطر التسليم، وأوامر الشراء والبيع، والموردون.</p><code>operations_summary · odoo_search · propose_action · ask_agent</code></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ EVIDENCE -->
+    <section id="evidence">
+      <div class="wrap">
+        <span class="kicker reveal" data-en="Against hallucination">ضد الهلوسة</span>
+        <h2 class="title reveal" data-en="Every claim is labelled, <span class='grad'>and checked in code</span>">كل معلومة لها وسم، <span class="grad">ويتحقق منها الكود</span></h2>
+        <div class="grid two">
+          <div>
+            <p class="lead reveal" style="margin-bottom:22px" data-en="Agents must label each finding. After the agent finishes, a deterministic check compares the labels with what the agent actually retrieved:">الوكيل ملزم بوسم كل نتيجة. وبعد أن ينتهي، يقارن فحص ثابت (بدون ذكاء اصطناعي) هذه الوسوم بما استرجعه الوكيل فعلاً:</p>
+            <ul class="checks reveal d1">
+              <li data-en="<span class='tag v'>verified_document</span> must cite a passage this agent (or one it consulted) really retrieved."><span class="tag v">verified_document</span> يجب أن يستشهد بمقطع استرجعه هذا الوكيل (أو وكيل استشاره) فعلاً.</li>
+              <li data-en="<span class='tag s'>system_data</span> needs a company-system tool call in the same task."><span class="tag s">system_data</span> يحتاج استدعاء أداة من أنظمة الشركة في نفس المهمة.</li>
+              <li data-en="<span class='tag a'>assumption</span> is everything else — and where an unsupported claim ends up."><span class="tag a">assumption</span> كل ما عدا ذلك، وإليه تنتهي أي معلومة بلا دليل.</li>
+            </ul>
+          </div>
+          <div class="card evidence reveal d2" id="evidenceDemo">
+            <div class="finding"><span class="tag v">verified_document</span><p data-en="Termination needs 90 days' written notice.">إنهاء الاتفاقية يحتاج إشعاراً كتابياً مدته 90 يوماً.</p></div>
+            <div class="finding" id="fakeFinding"><span class="tag v" id="fakeTag">verified_document</span><p><span data-en="The penalty for early exit is SAR 2 million.">غرامة الخروج المبكر مليونا ريال.</span><span class="note" data-en="Downgraded: the cited passage was never retrieved.">خُفّضت: المقطع المستشهد به لم يُسترجع أبداً.</span></p></div>
+            <div class="finding"><span class="tag s">system_data</span><p data-en="One partly paid invoice, not yet due (odoo:invoices).">فاتورة واحدة مدفوعة جزئياً ولم يحن استحقاقها (odoo:invoices).</p></div>
+            <div class="finding"><span class="tag a">assumption</span><p data-en="Notice periods of this length are common.">مدد الإشعار بهذا الطول شائعة.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ GUARD RAILS -->
+    <section id="guards">
+      <div class="wrap">
+        <span class="kicker reveal" data-en="Guard rails">حدود الحماية</span>
+        <h2 class="title reveal" data-en="Limits enforced in code, <span class='grad'>for every request</span>">حدود مطبّقة بالكود <span class="grad">على كل طلب</span></h2>
+        <p class="lead reveal" data-en="Current values from ai-hq/.env, tuned for Groq's free tier.">القيم الحالية من ai-hq/.env، مضبوطة لباقة Groq المجانية.</p>
+        <div class="gauges">
+          <div class="card gauge reveal d1" data-v="2" data-max="4"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="42" fill="none" stroke-width="8"/><circle class="val" cx="50" cy="50" r="42" fill="none" stroke="#7c8cff" stroke-width="8"/></svg><b>2</b><span data-en="Delegation depth">عمق التفويض</span><small data-en="CEO → agent → agent">التنفيذي ← وكيل ← وكيل</small></div>
+          <div class="card gauge reveal d2" data-v="12" data-max="40"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="42" fill="none" stroke-width="8"/><circle class="val" cx="50" cy="50" r="42" fill="none" stroke="#38d6ee" stroke-width="8"/></svg><b>12</b><span data-en="Agent runs per request">تشغيلات لكل طلب</span><small data-en="hard cap">حد أقصى صارم</small></div>
+          <div class="card gauge reveal d3" data-v="12" data-max="20"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="42" fill="none" stroke-width="8"/><circle class="val" cx="50" cy="50" r="42" fill="none" stroke="#a78bfa" stroke-width="8"/></svg><b>12</b><span data-en="Tool rounds per agent">جولات أدوات لكل وكيل</span><small data-en="then the agent is stopped">ثم يُوقف الوكيل</small></div>
+          <div class="card gauge reveal d4" data-v="240" data-max="900"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="42" fill="none" stroke-width="8"/><circle class="val" cx="50" cy="50" r="42" fill="none" stroke="#34d399" stroke-width="8"/></svg><b>240s</b><span data-en="Agent timeout">مهلة الوكيل</span><small data-en="whole request: 900 s">الطلب كاملاً: 900 ث</small></div>
+          <div class="card gauge reveal d5" data-v="3" data-max="5"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="42" fill="none" stroke-width="8"/><circle class="val" cx="50" cy="50" r="42" fill="none" stroke="#fbbf24" stroke-width="8"/></svg><b>3</b><span data-en="Retries">إعادة المحاولة</span><small data-en="rate limits, timeouts, 5xx only">حد الطلبات والمهلة و5xx فقط</small></div>
+          <div class="card gauge reveal d5" data-v="400" data-max="400"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="42" fill="none" stroke-width="8"/><circle class="val" cx="50" cy="50" r="42" fill="none" stroke="#f472b6" stroke-width="8"/></svg><b>400k</b><span data-en="Token budget">ميزانية التوكنز</span><small data-en="the request stops when used">يتوقف الطلب عند نفادها</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ INTERFACE TOUR -->
+    <section id="tour">
+      <div class="wrap">
+        <span class="kicker reveal" data-en="Interface">الواجهة</span>
+        <h2 class="title reveal" data-en="Thirteen pages, <span class='grad'>live from the system</span>">ثلاث عشرة صفحة، <span class="grad">مباشرة من النظام</span></h2>
+        <p class="lead reveal" data-en="Screenshots taken today from the running system, in Arabic. The tour plays by itself; click an image to enlarge it.">صور التُقطت اليوم من النظام وهو يعمل، بالعربي. الجولة تعمل تلقائياً، واضغط على أي صورة لتكبيرها.</p>
+        <div class="tabs reveal" id="tourTabs"></div>
+        <div class="card showcase reveal">
+          <div class="frame" style="border-radius:var(--radius) var(--radius) 0 0;box-shadow:none;border:0">
+            <div class="bar"><i></i><i></i><i></i><div class="url" id="tourUrl">localhost:3000/</div></div>
+            <div class="stage" id="tourStage"></div>
+          </div>
+          <div class="timer" id="tourTimer"></div>
+          <div class="caption"><div><b id="tourTitle"></b><p id="tourDesc"></p></div>
+            <div class="ctrl"><button type="button" id="tourPrev" aria-label="Previous">‹</button><button type="button" id="tourPlay" aria-label="Pause">❚❚</button><button type="button" id="tourNext" aria-label="Next">›</button></div></div>
+        </div>
+        <div class="thumbs" id="tourThumbs"></div>
+        <div class="mobiles">
+          <div class="phone reveal"><img src="assets/img/mobile-dashboard.webp" alt="لوحة التحكم على الجوال" loading="lazy" data-zoom /></div>
+          <div class="phone reveal d2"><img src="assets/img/mobile-command.webp" alt="مركز الأوامر على الجوال" loading="lazy" data-zoom /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ LANGUAGE -->
+    <section id="lang">
+      <div class="wrap">
+        <span class="kicker reveal" data-en="Arabic first">العربي أولاً</span>
+        <h2 class="title reveal" data-en="One click between <span class='grad'>Arabic and English</span>">ضغطة واحدة بين <span class="grad">العربي والإنجليزي</span></h2>
+        <div class="grid two">
+          <div class="lang-demo reveal">
+            <div class="frame">
+              <div class="bar"><i></i><i></i><i></i><div class="url">localhost:3000/</div></div>
+              <div class="lang-flip" id="langFlip">
+                <img class="ar" src="assets/img/dashboard.webp" alt="الواجهة بالعربي" loading="lazy" />
+                <img class="en" src="assets/img/dashboard-en.webp" alt="The interface in English" loading="lazy" />
+              </div>
+            </div>
+            <span class="lang-pill" id="langPill">العربية · RTL</span>
+          </div>
+          <ul class="checks reveal d2">
+            <li data-en="<b>Arabic is the default</b>; the choice is remembered in the browser."><b>العربي هو الافتراضي</b>، والاختيار يُحفظ في المتصفح.</li>
+            <li data-en="<b>1,016 translations</b>: English text is the key, with patterns such as “{a} tasks” for composed sentences — missing text falls back to English, never to a blank."><b>1,016 ترجمة</b>: النص الإنجليزي هو المفتاح، مع أنماط مثل «{a} tasks» للجمل المركبة، وأي نص ناقص يظهر بالإنجليزي ولا يظهر فارغاً.</li>
+            <li data-en="<b>Full right-to-left layout</b> with logical CSS (start/end), mirrored arrows, and charts kept left-to-right where numbers need it."><b>اتجاه كامل من اليمين لليسار</b> بخصائص CSS المنطقية (start/end)، وأسهم معكوسة، والرسوم البيانية تبقى من اليسار لليمين حيث تحتاج الأرقام.</li>
+            <li data-en="<b>Data values translated too</b>: departments, job titles, cities, statuses, error messages and relative times (“قبل 5 د”)."><b>حتى قيم البيانات مترجمة</b>: الأقسام، والمسميات، والمدن، والحالات، ورسائل الأخطاء، والأوقات النسبية («قبل 5 د»).</li>
+            <li data-en="<b>Checked automatically</b>: a script visits all 13 pages and lists any visible English left; a test fails if a catch-all pattern is ever added."><b>يُفحص آلياً</b>: سكربت يزور الصفحات الـ13 ويعرض أي نص إنجليزي متبقٍ، واختبار يفشل لو أُضيف نمط يلتقط كل شيء.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ DOCUMENTS -->
+    <section id="docs">
+      <div class="wrap">
+        <span class="kicker reveal" data-en="Document intelligence">ذكاء المستندات</span>
+        <h2 class="title reveal" data-en="From an uploaded file <span class='grad'>to a cited answer</span>">من ملف مرفوع <span class="grad">إلى جواب بمصدره</span></h2>
+        <p class="lead reveal" data-en="Each upload goes through the same pipeline. Nine fictional demo documents (Arabic and English, aviation maintenance and supply) are processed this way.">كل ملف مرفوع يمر بنفس المسار. وتمت معالجة تسعة مستندات تجريبية وهمية بهذه الطريقة (عربي وإنجليزي، في صيانة الطيران والإمداد).</p>
+        <div class="card reveal" style="padding:10px 6px">
+          <div class="pipeline" id="pipeline">
+            <div class="pipe"><div class="p-ico">⬆️</div><b data-en="Upload">الرفع</b><small data-en="PDF, DOCX, XLSX, TXT · 25 MB">PDF وDOCX وXLSX وTXT · 25 ميغا</small></div>
+            <div class="pipe"><div class="p-ico">🧪</div><b data-en="Type check">فحص النوع</b><small data-en="by content, not name · zip-bomb limits">من المحتوى لا الاسم · حماية من القنابل المضغوطة</small></div>
+            <div class="pipe"><div class="p-ico">📄</div><b data-en="Extract">الاستخراج</b><small data-en="text, tables, pages · Arabic encodings">النص والجداول والصفحات · ترميزات عربية</small></div>
+            <div class="pipe"><div class="p-ico">🏷️</div><b data-en="Classify">التصنيف</b><small data-en="AI model, or labelled keyword rules">بالنموذج، أو قواعد كلمات موسومة</small></div>
+            <div class="pipe"><div class="p-ico">✂️</div><b data-en="Chunk">التقطيع</b><small data-en="900 characters, 150 overlap">900 حرف، وتداخل 150</small></div>
+            <div class="pipe"><div class="p-ico">🧬</div><b data-en="Embed">الفهرسة</b><small data-en="local model, Arabic + English">نموذج محلي عربي وإنجليزي</small></div>
+            <div class="pipe"><div class="p-ico">🔎</div><b data-en="Search & cite">البحث والاستشهاد</b><small data-en="pgvector HNSW · chunk id + page">pgvector HNSW · رقم المقطع والصفحة</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ SECURITY -->
+    <section id="security">
+      <div class="wrap">
+        <span class="kicker reveal" data-en="Security">الأمان</span>
+        <h2 class="title reveal" data-en="Secure by default, <span class='grad'>tested</span>">آمن افتراضياً، <span class="grad">ومختبَر</span></h2>
+        <div class="grid two" style="align-items:start">
+          <div class="reveal" style="text-align:center">
+            <svg class="shield" viewBox="0 0 200 200" aria-hidden="true">
+              <circle class="ring" cx="100" cy="100" r="92" fill="none" stroke="rgba(52,211,153,.35)" stroke-dasharray="3 9" stroke-width="2"/>
+              <circle cx="100" cy="100" r="74" fill="none" stroke="rgba(124,140,255,.18)"/>
+              <path d="M100 42 L148 60 V100 C148 130 126 150 100 160 C74 150 52 130 52 100 V60 Z" fill="rgba(52,211,153,.1)" stroke="#34d399" stroke-width="2.5"/>
+              <path d="M80 102 L95 117 L123 86" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="70" stroke-dashoffset="70"><animate attributeName="stroke-dashoffset" from="70" to="0" dur="1.6s" begin="0.4s" fill="freeze" repeatCount="indefinite"/></path>
+            </svg>
+            <p class="lead" style="margin:0 auto" data-en="Keys are never shown in the interface or stored in the browser or database — only whether they are set.">المفاتيح لا تظهر في الواجهة ولا تُخزَّن في المتصفح أو قاعدة البيانات، يظهر فقط هل هي مضبوطة.</p>
+          </div>
+          <div class="grid" style="grid-template-columns:1fr">
+            <div class="card sec reveal d1"><div class="s-ico">🔑</div><div><h4 data-en="Sign-in">تسجيل الدخول</h4><p data-en="argon2 hashes, httpOnly SameSite cookie, 5 failed tries lock the account for 5 minutes, no username enumeration.">تشفير argon2، وكوكي httpOnly وSameSite، و5 محاولات خاطئة تقفل الحساب 5 دقائق، ولا يمكن معرفة أسماء المستخدمين.</p></div></div>
+            <div class="card sec reveal d2"><div class="s-ico">♻️</div><div><h4 data-en="Password change ends old sessions">تغيير كلمة المرور ينهي الجلسات القديمة</h4><p data-en="Sessions carry a fingerprint of the password, so a stolen session dies the moment the password changes.">الجلسة تحمل بصمة كلمة المرور، فأي جلسة مسروقة تنتهي لحظة تغيير كلمة المرور.</p></div></div>
+            <div class="card sec reveal d3"><div class="s-ico">👤</div><div><h4 data-en="Roles">الصلاحيات</h4><p data-en="viewer reads, operator runs requests and uploads, admin approves and configures. Each user sees only their own requests.">المشاهد يقرأ، والمشغّل يرسل الطلبات ويرفع الملفات، والمدير يوافق ويضبط الإعدادات. وكل مستخدم يرى طلباته فقط.</p></div></div>
+            <div class="card sec reveal d4"><div class="s-ico">✅</div><div><h4 data-en="Approvals execute once">الموافقة تُنفَّذ مرة واحدة</h4><p data-en="A decision is claimed in one conditional database update, so two clicks can never write to Odoo twice. Odoo is read-only unless enabled.">القرار يُثبَّت بتحديث شرطي واحد في قاعدة البيانات، فضغطتان لا يمكن أن تكتبا في Odoo مرتين. وOdoo للقراءة فقط إلا إذا فُعّل.</p></div></div>
+            <div class="card sec reveal d5"><div class="s-ico">📜</div><div><h4 data-en="Audit and redaction">التدقيق والحجب</h4><p data-en="Append-only audit log; passwords, keys and tokens are masked before anything is stored. Cross-site requests are refused by an Origin check.">سجل تدقيق للإضافة فقط، وكلمات المرور والمفاتيح تُحجب قبل الحفظ. والطلبات من مواقع أخرى تُرفض بفحص Origin.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ QUALITY -->
+    <section id="quality">
+      <div class="wrap">
+        <span class="kicker reveal" data-en="Quality">الجودة</span>
+        <h2 class="title reveal" data-en="Tested on <span class='grad'>both databases</span>">مختبَر على <span class="grad">قاعدتي البيانات</span></h2>
+        <div class="grid two" style="align-items:start">
+          <div class="card reveal" style="padding:26px">
+            <div class="bars" id="bars">
+              <div class="bar-row"><span data-en="Backend · PostgreSQL">الخادم · PostgreSQL</span><div class="track"><div class="fill" data-w="100"></div></div><b>88 / 88</b></div>
+              <div class="bar-row"><span data-en="Backend · SQLite">الخادم · SQLite</span><div class="track"><div class="fill" data-w="100"></div></div><b>85 / 85</b></div>
+              <div class="bar-row"><span data-en="Frontend · Vitest">الواجهة · Vitest</span><div class="track"><div class="fill" data-w="100"></div></div><b>20 / 20</b></div>
+              <div class="bar-row"><span data-en="TypeScript · build">TypeScript والبناء</span><div class="track"><div class="fill" data-w="100"></div></div><b>✓</b></div>
+              <div class="bar-row"><span data-en="Pages without sideways scroll">صفحات بلا تمرير أفقي</span><div class="track"><div class="fill" data-w="100"></div></div><b>13 / 13</b></div>
+            </div>
+            <p style="color:var(--muted);font-size:13.5px;margin:18px 0 0" data-en="SQLite runs 85 tests and skips the 3 that only make sense on PostgreSQL (pgvector index, schema, cascades). Code: 7,224 lines of Python, 7,565 of TypeScript, 2,515 of tests.">SQLite يشغّل 85 اختباراً ويتجاوز 3 خاصة بـ PostgreSQL (فهرس pgvector والمخطط والحذف المتسلسل). حجم الكود: 7,224 سطر Python، و7,565 سطر TypeScript، و2,515 سطر اختبارات.</p>
+          </div>
+          <div class="reveal d2">
+            <h3 style="margin:0 0 14px" data-en="Ten bugs found and fixed in the last review">عشرة أخطاء وُجدت وأُصلحت في آخر مراجعة</h3>
+            <ol class="fixes">
+              <li data-en="<b>Sessions survived a password change</b> — now ended immediately."><b>الجلسات كانت تبقى بعد تغيير كلمة المرور</b>، والآن تنتهي فوراً.</li>
+              <li data-en="<b>An approval could execute twice</b> on a double click — now atomic."><b>الموافقة قد تُنفَّذ مرتين</b> بضغطتين، والآن ذرّية.</li>
+              <li data-en="<b>Windows-Arabic text files read as gibberish</b> (about 6% of samples)."><b>ملفات نص عربية بترميز ويندوز تُقرأ رموزاً</b> (حوالي 6% من العينات).</li>
+              <li data-en="<b>Correct citations rejected</b> when only the document id was mistyped."><b>استشهادات صحيحة تُرفض</b> لمجرد خطأ في رقم المستند.</li>
+              <li data-en="<b>Passages could be dropped silently</b> by a short embedding batch."><b>مقاطع قد تضيع بصمت</b> عند دفعة فهرسة ناقصة.</li>
+              <li data-en="<b>A crashing approval stayed “approved”</b> with no outcome."><b>موافقة تتعطل تبقى «موافق عليها»</b> بلا نتيجة.</li>
+              <li data-en="<b>Sideways scrolling on phones</b> — 19 grids fixed."><b>تمرير أفقي على الجوال</b>، وأُصلحت 19 شبكة.</li>
+              <li data-en="<b>Arabic letters pulled apart</b> in monospace fields."><b>حروف عربية مفصولة</b> في الحقول ذات الخط الثابت.</li>
+              <li data-en="<b>English left in the Arabic UI</b>, glued numbers, mismatched quotes."><b>نصوص إنجليزية في الواجهة العربية</b>، وأرقام ملتصقة، وعلامات تنصيص غير متطابقة.</li>
+              <li data-en="<b>Bare “Request failed (422)”</b> — now names the field."><b>رسالة «Request failed (422)» بلا تفاصيل</b>، والآن تذكر الحقل.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ STACK -->
+    <section id="stack" style="padding-top:40px">
+      <div class="wrap">
+        <span class="kicker reveal" data-en="Technology">التقنيات</span>
+        <h2 class="title reveal" data-en="The stack">الأدوات المستخدمة</h2>
+      </div>
+      <div class="marquee"><div class="track" id="stack1"></div></div>
+      <div class="marquee rev"><div class="track" id="stack2"></div></div>
+    </section>
+
+    <!-- ================================================================ RUN -->
+    <section id="run">
+      <div class="wrap">
+        <span class="kicker reveal" data-en="Run it">التشغيل</span>
+        <h2 class="title reveal" data-en="Three steps <span class='grad'>on Windows</span>">ثلاث خطوات <span class="grad">على ويندوز</span></h2>
+        <div class="steps-run reveal">
+          <div><h4 data-en="Open Docker Desktop">افتح Docker Desktop</h4><p data-en="PostgreSQL runs in Docker. Without Docker the system still starts, in SQLite preview mode.">قاعدة PostgreSQL تعمل داخل Docker. وبدون Docker يشتغل النظام أيضاً لكن بوضع SQLite التجريبي.</p></div>
+          <div><h4 data-en="Double-click start-ai-hq.cmd">اضغط مرتين على start-ai-hq.cmd</h4><p data-en="It starts the database, the backend (port 8000, migrations applied automatically) and the interface (port 3000), then opens the browser. Or by hand:">يشغّل قاعدة البيانات، والخادم (المنفذ 8000 مع تطبيق تحديثات قاعدة البيانات تلقائياً)، والواجهة (المنفذ 3000)، ثم يفتح المتصفح. أو يدوياً:</p>
+            <div class="code"><div class="head"><span>PowerShell · ai-hq</span><button class="copy" type="button">نسخ</button></div><pre>docker compose up -d
+<span class="c"># terminal 1</span>
+backend\.venv\Scripts\python.exe scripts\dev_backend.py
+<span class="c"># terminal 2</span>
+<span class="k">cd</span> frontend; npm run dev</pre></div></div>
+          <div><h4 data-en="Add a free key">أضف مفتاحاً مجانياً</h4><p data-en="Put a Groq key in ai-hq/.env, restart the backend, and open localhost:3000.">ضع مفتاح Groq في ai-hq/.env، وأعد تشغيل الخادم، ثم افتح localhost:3000.</p>
+            <div class="code"><div class="head"><span>ai-hq/.env</span><button class="copy" type="button">نسخ</button></div><pre>OPENAI_BASE_URL=<span class="s">https://api.groq.com/openai/v1</span>
+OPENAI_DEFAULT_MODEL=<span class="s">openai/gpt-oss-120b</span>
+DEFAULT_PROVIDER=<span class="s">openai</span>
+OPENAI_API_KEY=<span class="c">gsk_… (from console.groq.com)</span></pre></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ LIMITS -->
+    <section id="limits" style="padding-top:40px">
+      <div class="wrap">
+        <span class="kicker reveal" data-en="Honest status">الوضع بصراحة</span>
+        <h2 class="title reveal" data-en="What is not done yet">ما لم يكتمل بعد</h2>
+        <div class="grid">
+          <div class="card limit reveal d1"><h4 data-en="Free model is slower and weaker">النموذج المجاني أبطأ وأضعف</h4><p data-en="A request takes about 5–8 minutes on Groq's free tier, and some consultations fail on its per-minute limit. A paid Claude key would be faster and more reliable.">الطلب يأخذ 5 إلى 8 دقائق على Groq المجاني، وبعض الاستشارات تفشل بسبب حده في الدقيقة. مفتاح Claude مدفوع أسرع وأكثر موثوقية.</p></div>
+          <div class="card limit reveal d2"><h4 data-en="No live Odoo yet">لا يوجد Odoo حقيقي بعد</h4><p data-en="The live adapter (XML-RPC and JSON-2) exists but has not been run against a real Odoo server; all business data shown is fictional.">المحوّل الحقيقي (XML-RPC وJSON-2) موجود لكنه لم يُشغَّل على خادم Odoo حقيقي، وكل بيانات الأعمال المعروضة وهمية.</p></div>
+          <div class="card limit reveal d3"><h4 data-en="No OCR">لا يوجد OCR</h4><p data-en="Scanned PDFs (images of text) cannot be read yet.">ملفات PDF الممسوحة ضوئياً (صور نصوص) لا تُقرأ بعد.</p></div>
+          <div class="card limit next reveal d4"><h4 data-en="Next steps">الخطوات القادمة</h4><p data-en="Connect a test Odoo, move to a paid model for real use, add OCR, and commit the latest changes.">ربط Odoo تجريبي، والانتقال لنموذج مدفوع للاستخدام الفعلي، وإضافة OCR، وحفظ آخر التعديلات في git.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <img class="foot-logo" src="assets/logo.png" alt="شعار THREE LINES" width="64" height="64" loading="lazy" />
+    <p data-en="THREE LINES AI HQ — technical report. All business data shown is fictional demo data.">THREE LINES AI HQ — تقرير تقني. كل بيانات الأعمال المعروضة بيانات تجريبية وهمية.</p>
+    <p data-en="Internal document — not for publication.">وثيقة داخلية، ليست للنشر.</p>
+  </footer>
+
+  <div class="lightbox" id="lightbox"><img alt="" /></div>
+  <script src="app.js?v=2"></script>
+</body>
+</html>

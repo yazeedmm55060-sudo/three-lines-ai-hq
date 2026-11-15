@@ -86,7 +86,7 @@ async def process_document(document_id: uuid.UUID) -> None:
 
         async with get_sessionmaker()() as db:
             await db.execute(delete(DocumentChunk).where(DocumentChunk.document_id == document_id))
-            for chunk, vector in zip(chunks, vectors):
+            for chunk, vector in zip(chunks, vectors, strict=True):  # a short embedding batch must fail, not drop passages
                 db.add(
                     DocumentChunk(
                         document_id=document_id,

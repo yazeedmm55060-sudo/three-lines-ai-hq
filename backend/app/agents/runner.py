@@ -56,13 +56,16 @@ def validate_evidence(run: AgentRun, report: dict[str, Any], unstructured: bool)
         basis = finding.get("basis")
         if basis == "verified_document":
             good = []
+            cited = [str(src.get("chunk_id")) for src in finding.get("sources") or []]
             for src in finding.get("sources") or []:
-                known = run.retrieved_chunks.get(str(src.get("chunk_id")))
-                if known and known["document_id"] == str(src.get("document_id")):
+                # chunk ids are unique UUIDs, so a retrieved chunk id alone proves the passage was read in
+                # this run; the document id, which models often copy wrongly, is taken from the retrieval.
+                known = run.retrieved_chunks.get(str(src.get("chunk_id")).strip())
+                if known:
                     good.append(
                         {
                             "document_id": known["document_id"],
-                            "chunk_id": str(src["chunk_id"]),
+                            "chunk_id": str(src["chunk_id"]).strip(),
                             "page": known.get("page"),
                             "document_name": known.get("document_name"),
                         }
@@ -74,7 +77,9 @@ def validate_evidence(run: AgentRun, report: dict[str, Any], unstructured: bool)
                 finding["sources"] = []
                 downgraded += 1
                 notes.append(
-                    "Downgraded to assumption (no retrieved passage supports the citation): "
+                    "Downgraded to assumption (no retrieved passage supports the citation"
+                    + (f"; cited chunk_id {', '.join(c[:40] for c in cited[:3])}" if cited else "; no source cited")
+                    + f", {len(run.retrieved_chunks)} passages were retrieved): "
                     + str(finding.get("statement", ""))[:160]
                 )
         elif basis == "system_data":

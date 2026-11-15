@@ -30,7 +30,13 @@ def _definition(run: AgentRun):
 class OdooSearchArgs(BaseModel):
     resource: str = Field(description="Which Odoo resource to read.")
     search: str | None = Field(default=None, description="Free-text match on names and references.")
-    state: str | None = Field(default=None, description="Exact state, e.g. posted, draft, sale, purchase.")
+    state: str | None = Field(
+        default=None,
+        description="Exact Odoo state, optional. invoices: draft, posted, cancel (an unpaid invoice is 'posted' with "
+                    "payment_state not_paid or partial and amount_due > 0; there is no 'open' state). "
+                    "sales_orders: draft, sent, sale, done, cancel. purchase_orders: draft, sent, purchase, done, cancel. "
+                    "expenses: draft, submitted, approved, paid, refused. Leave empty when unsure.",
+    )
     date_from: date | None = None
     date_to: date | None = None
     limit: int = Field(default=25, ge=1, le=50)
@@ -52,7 +58,35 @@ async def _odoo_search(run: AgentRun, args: OdooSearchArgs) -> dict[str, Any]:
     except OdooError as exc:
         raise ToolRefused(f"Odoo error: {exc}") from exc
     run.data_sources.add(f"odoo:{args.resource}")
-    return {"source": odoo_service.source_label(), "resource": args.resource, "count": len(rows), "records": rows}
+    result: dict[str, Any] = {"source": odoo_service.source_label(), "resource": args.resource,
+                              "count": len(rows), "records": rows}
+    if not rows:
+        result["note"] = await _empty_result_hint(adapter, args)
+    return result
+
+
+async def _empty_result_hint(adapter, args: "OdooSearchArgs") -> str:
+    """An empty result says why, so an agent does not keep guessing filter values."""
+    if args.state:
+        try:
+            probe = await adapter.search(args.resource, search=args.search, state=None,
+                                         date_from=args.date_from, date_to=args.date_to, limit=50)
+        except OdooError:
+            probe = []
+        if probe:
+            states = sorted({str(r["state"]) for r in probe if r.get("state")})
+            more = "+" if len(probe) == 50 else ""
+            hint = (f"No {args.resource} have state '{args.state}'. Without the state filter {len(probe)}{more} "
+                    f"records match, with states: {', '.join(states) or 'none'}.")
+        else:
+            hint = f"No {args.resource} match, even without the state filter."
+        if args.resource == "invoices":
+            hint += " Unpaid invoices are state 'posted' with payment_state not_paid or partial (see amount_due)."
+        return hint
+    if args.search:
+        return (f"No {args.resource} match '{args.search}'. Names are stored as written in Odoo (often in English); "
+                "try a shorter or English part of the name, or search without text.")
+    return f"There are no {args.resource} records for these filters."
 
 
 class NoArgs(BaseModel):

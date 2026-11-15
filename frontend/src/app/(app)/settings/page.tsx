@@ -6,14 +6,15 @@ import { useState, type FormEvent } from "react";
 import { Badge, Button, Card, CardHeader, Empty, ErrorBox, Field, KV, Loading, Modal, Notice, PageHeader, Tabs, useToast } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
 import { can, useAuth, useUser } from "@/lib/auth";
-import { dateTime, fullNumber, timeAgo } from "@/lib/format";
+import { dateTime, duration, fullNumber, timeAgo } from "@/lib/format";
 import type { Role, User } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+import { useT } from "@/lib/i18n";
 
 interface SystemSettings {
   environment: string;
   database: string;
-  providers: { name: string; configured: boolean; env_var: string; default_model: string; is_default: boolean }[];
+  providers: { name: string; configured: boolean; env_var: string; default_model: string; is_default: boolean; endpoint?: string | null }[];
   llm: { effort: string; max_tokens: number; request_timeout_s: number; anthropic_models: string[]; refusal_fallback: boolean };
   orchestration: Record<string, number>;
   documents: { embedding_provider: string; embedding_model: string; max_upload_mb: number; chunk_chars: number; chunk_overlap: number };
@@ -49,33 +50,35 @@ const LIMIT_LABELS: Record<string, [string, string]> = {
 };
 
 export default function SettingsPage() {
+  const { t } = useT();
   const user = useUser();
   const isAdmin = can(user, "admin");
   const [tab, setTab] = useState<Tab>("system");
   return (
     <>
-      <PageHeader title="System Settings" description="Providers, guard rails, local users and the audit trail. Secrets are never shown here; only whether they are set." />
+      <PageHeader title={t("System Settings")} description={t("Providers, guard rails, local users and the audit trail. Secrets are never shown here; only whether they are set.")} />
       <div className="mb-5">
         <Tabs
           value={tab}
           onChange={setTab}
           tabs={[
-            { id: "system", label: "System" },
-            { id: "users", label: "Users" },
-            { id: "audit", label: "Audit log" },
-            { id: "account", label: "My account" },
+            { id: "system", label: t("System") },
+            { id: "users", label: t("Users") },
+            { id: "audit", label: t("Audit log") },
+            { id: "account", label: t("My account") },
           ]}
         />
       </div>
       {tab === "system" && <SystemTab isAdmin={isAdmin} />}
-      {tab === "users" && (isAdmin ? <UsersTab me={user} /> : <Notice tone="info">Managing users needs the admin role (you are {user.role}).</Notice>)}
-      {tab === "audit" && (isAdmin ? <AuditTab /> : <Notice tone="info">The audit log is visible to administrators only (you are {user.role}).</Notice>)}
+      {tab === "users" && (isAdmin ? <UsersTab me={user} /> : <Notice tone="info">{t("Managing users needs the admin role (you are")}{" "}{user.role}).</Notice>)}
+      {tab === "audit" && (isAdmin ? <AuditTab /> : <Notice tone="info">{t("The audit log is visible to administrators only (you are")}{" "}{user.role}).</Notice>)}
       {tab === "account" && <AccountTab />}
     </>
   );
 }
 
 function SystemTab({ isAdmin }: { isAdmin: boolean }) {
+  const { t } = useT();
   const settings = useApi<SystemSettings>("/api/settings");
   const [testing, setTesting] = useState<string | null>(null);
   const [results, setResults] = useState<Record<string, { ok: boolean; error?: string; model_count?: number; models?: string[] }>>({});
@@ -100,40 +103,41 @@ function SystemTab({ isAdmin }: { isAdmin: boolean }) {
   return (
     <div className="space-y-5">
       {!anyProvider && (
-        <Notice tone="warn" title="No AI provider is configured">
-          Add <span className="font-mono">ANTHROPIC_API_KEY</span> or <span className="font-mono">OPENAI_API_KEY</span> to <span className="font-mono">ai-hq/.env</span> and restart the backend. A Claude Code or claude.ai subscription does not include API access; keys come from the provider's developer console. Until a key is set, agent requests are refused rather than answered with placeholder text.
+        <Notice tone="warn" title={t("No AI provider is configured")}>
+          {t("Add")}{" "}<span className="font-mono">{t("ANTHROPIC_API_KEY")}</span> {t("or")}{" "}<span className="font-mono">{t("OPENAI_API_KEY")}</span> {t("to")}{" "}<span className="font-mono">{t("ai-hq/.env")}</span> {t("and restart the backend. A Claude Code or claude.ai subscription does not include API access; keys come from the provider's developer console. Until a key is set, agent requests are refused rather than answered with placeholder text.")}
         </Notice>
       )}
-      <Notice tone="info">{s.note} Keys cannot be entered in this interface by design, so they are never stored in the browser or the database.</Notice>
+      <Notice tone="info">{t(s.note)} {t("Keys cannot be entered in this interface by design, so they are never stored in the browser or the database.")}</Notice>
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {s.providers.map((p) => {
           const r = results[p.name];
           return (
             <Card key={p.name} glow={p.configured}>
               <CardHeader
-                title={<span className="capitalize">{p.name}</span>}
-                subtitle={p.is_default ? "Default provider for agents" : "Available as an alternative provider"}
-                action={p.configured ? <Badge tone="ok">Key set</Badge> : <Badge tone="warn">No key</Badge>}
+                title={<span className={p.endpoint ? undefined : "capitalize"}>{p.endpoint ? t(`${p.endpoint} (OpenAI-compatible)`) : t(p.name)}</span>}
+                subtitle={t(p.is_default ? "Default provider for agents" : "Available as an alternative provider")}
+                action={p.configured ? <Badge tone="ok">{t("Key set")}</Badge> : <Badge tone="warn">{t("No key")}</Badge>}
               />
               <div className="p-5">
-                <KV k="Environment variable"><span className="font-mono text-[12px]">{p.env_var}</span></KV>
-                <KV k="Default model"><span className="font-mono text-[12px]">{p.default_model}</span></KV>
+                <KV k={t("Environment variable")}><span className="font-mono text-[12px]">{p.env_var}</span></KV>
+                <KV k={t("Default model")}><span className="font-mono text-[12px]">{p.default_model}</span></KV>
+                {p.endpoint && <KV k={t("Endpoint")}><span className="font-mono text-[12px]">{p.endpoint}</span></KV>}
                 <div className="mt-4 flex items-center gap-3">
                   <Button
                     size="sm"
                     icon={<RefreshCw className="size-3.5" />}
                     loading={testing === p.name}
-                    unavailable={!isAdmin ? "Needs the admin role." : !p.configured ? `Unavailable: ${p.env_var} is not set.` : undefined}
+                    unavailable={t(!isAdmin ? "Needs the admin role." : !p.configured ? `Unavailable: ${p.env_var} is not set.` : undefined)}
                     onClick={() => void test(p.name)}
                   >
-                    Test connection
+                    {t("Test connection")}
                   </Button>
-                  <span className="text-[11px] text-muted">Makes a real call to the provider's model list. Uses no tokens.</span>
+                  <span className="text-[11px] text-muted">{t("Makes a real call to the provider's model list. Uses no tokens.")}</span>
                 </div>
                 {r && (
                   <div className="mt-3">
-                    <Notice tone={r.ok ? "ok" : "bad"} title={r.ok ? `Key works: ${r.model_count} models available` : "Test failed"}>
+                    <Notice tone={r.ok ? "ok" : "bad"} title={t(r.ok ? `Key works: ${r.model_count} models available` : "Test failed")}>
                       {r.ok ? <span className="font-mono text-[11px]">{r.models?.slice(0, 12).join(", ")}{(r.model_count ?? 0) > 12 ? ", …" : ""}</span> : r.error}
                     </Notice>
                   </div>
@@ -144,47 +148,47 @@ function SystemTab({ isAdmin }: { isAdmin: boolean }) {
         })}
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <Card className="xl:col-span-2">
-          <CardHeader title="Orchestration guard rails" subtitle="Enforced in code for every request. Change them in ai-hq/.env." />
-          <div className="grid gap-x-8 p-5 md:grid-cols-2">
+          <CardHeader title={t("Orchestration guard rails")} subtitle={t("Enforced in code for every request. Change them in ai-hq/.env.")} />
+          <div className="grid grid-cols-1 gap-x-8 p-5 md:grid-cols-2">
             {Object.entries(s.orchestration).map(([key, value]) => (
               <div key={key} className="border-b border-line/50 py-2.5">
                 <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                  <span className="text-soft">{LIMIT_LABELS[key]?.[0] ?? key}</span>
+                  <span className="text-soft">{t(LIMIT_LABELS[key]?.[0] ?? key)}</span>
                   <span className="num font-semibold text-fg">{fullNumber(value)}</span>
                 </div>
-                <div className="text-[11px] text-muted">{LIMIT_LABELS[key]?.[1]}</div>
+                <div className="text-[11px] text-muted">{t(LIMIT_LABELS[key]?.[1])}</div>
               </div>
             ))}
           </div>
         </Card>
         <div className="space-y-5">
           <Card>
-            <CardHeader title="Models" action={<Link href="/agents" className="text-xs text-accent hover:underline">Per-agent settings</Link>} />
+            <CardHeader title={t("Models")} action={<Link href="/agents" className="text-xs text-accent hover:underline">{t("Per-agent settings")}</Link>} />
             <div className="p-5">
-              <KV k="Default effort">{s.llm.effort}</KV>
-              <KV k="Max output tokens"><span className="num">{fullNumber(s.llm.max_tokens)}</span></KV>
-              <KV k="Request timeout"><span className="num">{s.llm.request_timeout_s}s</span></KV>
-              <KV k="Refusal fallback">{s.llm.refusal_fallback ? "On" : "Off"}</KV>
+              <KV k={t("Default effort")}>{s.llm.effort}</KV>
+              <KV k={t("Max output tokens")}><span className="num">{fullNumber(s.llm.max_tokens)}</span></KV>
+              <KV k={t("Request timeout")}><span className="num">{duration(s.llm.request_timeout_s * 1000)}</span></KV>
+              <KV k={t("Refusal fallback")}>{t(s.llm.refusal_fallback ? "On" : "Off")}</KV>
             </div>
           </Card>
           <Card>
-            <CardHeader title="Platform" />
+            <CardHeader title={t("Platform")} />
             <div className="p-5">
-              <KV k="Environment">{s.environment}</KV>
-              <KV k="Database">{s.database}</KV>
-              <KV k="Embeddings"><span className="break-all font-mono text-[11px]">{s.documents.embedding_model}</span></KV>
-              <KV k="Upload limit">{s.documents.max_upload_mb} MB</KV>
-              <KV k="Odoo">{s.odoo.mode === "mock" ? "Demo data" : "Live"} · {s.odoo.writes_enabled ? "writes enabled" : "read-only"}</KV>
-              <KV k="Session length">{Math.round(s.session_minutes / 60)} hours</KV>
+              <KV k={t("Environment")}>{s.environment}</KV>
+              <KV k={t("Database")}>{s.database}</KV>
+              <KV k={t("Embeddings")}><span className="break-all font-mono text-[11px]">{s.documents.embedding_model}</span></KV>
+              <KV k={t("Upload limit")}>{s.documents.max_upload_mb} {t("MB")}</KV>
+              <KV k={t("Odoo")}>{t(s.odoo.mode === "mock" ? "Demo data" : "Live")} · {t(s.odoo.writes_enabled ? "writes enabled" : "read-only")}</KV>
+              <KV k={t("Session length")}>{Math.round(s.session_minutes / 60)} {t("hours")}</KV>
             </div>
           </Card>
         </div>
       </div>
       {s.database.startsWith("sqlite") && (
-        <Notice tone="warn" title="Running on the SQLite development fallback">
-          PostgreSQL with pgvector is the intended database. This preview mode stores data in a local file and compares vectors in Python. Install Docker, run <span className="font-mono">docker compose up -d</span> and start the backend without <span className="font-mono">--sqlite</span> to use PostgreSQL.
+        <Notice tone="warn" title={t("Running on the SQLite development fallback")}>
+          {t("PostgreSQL with pgvector is the intended database. This preview mode stores data in a local file and compares vectors in Python. Install Docker, run")}{" "}<span className="font-mono">{t("docker compose up -d")}</span> {t("and start the backend without")}{" "}<span className="font-mono">{t("--sqlite")}</span> {t("to use PostgreSQL.")}
         </Notice>
       )}
     </div>
@@ -192,6 +196,7 @@ function SystemTab({ isAdmin }: { isAdmin: boolean }) {
 }
 
 function UsersTab({ me }: { me: User }) {
+  const { t } = useT();
   const toast = useToast();
   const users = useApi<User[]>("/api/users");
   const [creating, setCreating] = useState(false);
@@ -207,7 +212,7 @@ function UsersTab({ me }: { me: User }) {
     setError(null);
     try {
       await api.post("/api/users", form);
-      toast("ok", `User ${form.username} created.`);
+      toast("ok", t(`User ${form.username} created.`));
       setCreating(false);
       setForm({ username: "", full_name: "", password: "", role: "operator" });
       users.reload();
@@ -233,36 +238,36 @@ function UsersTab({ me }: { me: User }) {
   return (
     <Card>
       <CardHeader
-        title="Local users"
-        subtitle="viewer: read only · operator: run requests and upload · admin: approve, configure, manage users"
-        action={<Button size="sm" variant="primary" icon={<Plus className="size-4" />} onClick={() => { setError(null); setCreating(true); }}>Add user</Button>}
+        title={t("Local users")}
+        subtitle={t("viewer: read only · operator: run requests and upload · admin: approve, configure, manage users")}
+        action={<Button size="sm" variant="primary" icon={<Plus className="size-4" />} onClick={() => { setError(null); setCreating(true); }}>{t("Add user")}</Button>}
       />
       {users.error && <div className="p-4"><ErrorBox message={users.error} onRetry={users.reload} /></div>}
       {users.loading && !users.data && <Loading />}
       {users.data && (
         <div className="overflow-x-auto">
           <table className="tbl">
-            <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last sign-in</th><th /></tr></thead>
+            <thead><tr><th>{t("User")}</th><th>{t("Role")}</th><th>{t("Status")}</th><th>{t("Last sign-in")}</th><th /></tr></thead>
             <tbody>
               {users.data.map((u) => (
                 <tr key={u.id}>
                   <td>
-                    <div className="font-medium text-fg">{u.username}{u.id === me.id && <span className="ml-2 text-[11px] text-muted">(you)</span>}</div>
+                    <div className="font-medium text-fg">{u.username}{u.id === me.id && <span className="ms-2 text-[11px] text-muted">{t("(you)")}</span>}</div>
                     <div className="text-[11px] text-muted">{u.full_name || "–"}</div>
                   </td>
                   <td>
-                    <select className="input h-8 w-auto py-0 text-xs" value={u.role} aria-label={`Role of ${u.username}`} onChange={(e) => void patch(u, { role: e.target.value }, `${u.username} is now ${e.target.value}.`)}>
-                      <option value="viewer">viewer</option>
-                      <option value="operator">operator</option>
-                      <option value="admin">admin</option>
+                    <select className="input h-8 w-auto py-0 text-xs" value={u.role} aria-label={t(`Role of ${u.username}`)} onChange={(e) => void patch(u, { role: e.target.value }, `${u.username} is now ${e.target.value}.`)}>
+                      <option value="viewer">{t("viewer")}</option>
+                      <option value="operator">{t("operator")}</option>
+                      <option value="admin">{t("admin")}</option>
                     </select>
                   </td>
-                  <td>{u.is_active ? <Badge tone="ok">Active</Badge> : <Badge tone="bad">Disabled</Badge>}</td>
+                  <td>{u.is_active ? <Badge tone="ok">{t("Active")}</Badge> : <Badge tone="bad">{t("Disabled")}</Badge>}</td>
                   <td className="whitespace-nowrap text-muted">{u.last_login_at ? timeAgo(u.last_login_at) : "never"}</td>
-                  <td className="whitespace-nowrap text-right">
-                    <Button size="sm" variant="ghost" icon={<KeyRound className="size-3.5" />} onClick={() => { setNewPassword(""); setError(null); setResetFor(u); }}>Set password</Button>
+                  <td className="whitespace-nowrap text-end">
+                    <Button size="sm" variant="ghost" icon={<KeyRound className="size-3.5" />} onClick={() => { setNewPassword(""); setError(null); setResetFor(u); }}>{t("Set password")}</Button>
                     <Button size="sm" variant="ghost" onClick={() => void patch(u, { is_active: !u.is_active }, u.is_active ? `${u.username} disabled.` : `${u.username} enabled.`)}>
-                      {u.is_active ? "Disable" : "Enable"}
+                      {t(u.is_active ? "Disable" : "Enable")}
                     </Button>
                   </td>
                 </tr>
@@ -272,33 +277,33 @@ function UsersTab({ me }: { me: User }) {
         </div>
       )}
 
-      <Modal open={creating} onClose={() => setCreating(false)} title="Add a user">
+      <Modal open={creating} onClose={() => setCreating(false)} title={t("Add a user")}>
         <form onSubmit={create} className="space-y-4">
-          <Field label="Username" hint="3–64 characters: letters, digits, dot, dash, underscore.">
+          <Field label={t("Username")} hint={t("3–64 characters: letters, digits, dot, dash, underscore.")}>
             <input className="input" required minLength={3} maxLength={64} autoComplete="off" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
           </Field>
-          <Field label="Full name (optional)">
+          <Field label={t("Full name (optional)")}>
             <input className="input" maxLength={128} autoComplete="off" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
           </Field>
-          <Field label="Role">
+          <Field label={t("Role")}>
             <select className="input" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })}>
-              <option value="viewer">viewer</option>
-              <option value="operator">operator</option>
-              <option value="admin">admin</option>
+              <option value="viewer">{t("viewer")}</option>
+              <option value="operator">{t("operator")}</option>
+              <option value="admin">{t("admin")}</option>
             </select>
           </Field>
-          <Field label="Initial password" hint="At least 10 characters, mixing letters with digits or symbols.">
+          <Field label={t("Initial password")} hint={t("At least 10 characters, mixing letters with digits or symbols.")}>
             <input className="input" type="password" required autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
           </Field>
           {error && <Notice tone="bad">{error}</Notice>}
           <div className="flex justify-end gap-2">
-            <Button type="button" onClick={() => setCreating(false)}>Cancel</Button>
-            <Button type="submit" variant="primary" loading={busy}>Create user</Button>
+            <Button type="button" onClick={() => setCreating(false)}>{t("Cancel")}</Button>
+            <Button type="submit" variant="primary" loading={busy}>{t("Create user")}</Button>
           </div>
         </form>
       </Modal>
 
-      <Modal open={resetFor !== null} onClose={() => setResetFor(null)} title={`Set a new password for ${resetFor?.username ?? ""}`}>
+      <Modal open={resetFor !== null} onClose={() => setResetFor(null)} title={t(`Set a new password for ${resetFor?.username ?? ""}`)}>
         <form
           className="space-y-4"
           onSubmit={async (e) => {
@@ -306,12 +311,12 @@ function UsersTab({ me }: { me: User }) {
             if (resetFor && (await patch(resetFor, { password: newPassword }, "Password changed."))) setResetFor(null);
           }}
         >
-          <Field label="New password" hint="At least 10 characters, mixing letters with digits or symbols.">
+          <Field label={t("New password")} hint={t("At least 10 characters, mixing letters with digits or symbols.")}>
             <input className="input" type="password" required autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
           </Field>
           <div className="flex justify-end gap-2">
-            <Button type="button" onClick={() => setResetFor(null)}>Cancel</Button>
-            <Button type="submit" variant="primary">Set password</Button>
+            <Button type="button" onClick={() => setResetFor(null)}>{t("Cancel")}</Button>
+            <Button type="submit" variant="primary">{t("Set password")}</Button>
           </div>
         </form>
       </Modal>
@@ -320,31 +325,32 @@ function UsersTab({ me }: { me: User }) {
 }
 
 function AuditTab() {
+  const { t } = useT();
   const [action, setAction] = useState("");
   const audit = useApi<AuditRow[]>(`/api/audit?limit=200${action ? `&action=${action}` : ""}`);
   const groups = ["auth", "workflow", "approval", "agent", "document", "odoo", "user", "provider", "report", "conversation"];
   return (
     <Card>
       <CardHeader
-        title="Audit log"
-        subtitle="Append-only. Passwords, keys and tokens are redacted before anything is stored."
+        title={t("Audit log")}
+        subtitle={t("Append-only. Passwords, keys and tokens are redacted before anything is stored.")}
         action={
           <div className="flex items-center gap-2">
-            <select className="input h-8 w-auto py-0 text-xs" value={action} onChange={(e) => setAction(e.target.value)} aria-label="Filter by area">
-              <option value="">All areas</option>
+            <select className="input h-8 w-auto py-0 text-xs" value={action} onChange={(e) => setAction(e.target.value)} aria-label={t("Filter by area")}>
+              <option value="">{t("All areas")}</option>
               {groups.map((g) => <option key={g} value={g}>{g}</option>)}
             </select>
-            <Button size="sm" icon={<RefreshCw className="size-3.5" />} onClick={audit.reload}>Refresh</Button>
+            <Button size="sm" icon={<RefreshCw className="size-3.5" />} onClick={audit.reload}>{t("Refresh")}</Button>
           </div>
         }
       />
       {audit.error && <div className="p-4"><ErrorBox message={audit.error} onRetry={audit.reload} /></div>}
       {audit.loading && !audit.data && <Loading />}
-      {audit.data?.length === 0 && <Empty title="No entries" />}
+      {audit.data?.length === 0 && <Empty title={t("No entries")} />}
       {audit.data && audit.data.length > 0 && (
         <div className="overflow-x-auto">
           <table className="tbl">
-            <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Target</th><th>Detail</th><th>IP</th></tr></thead>
+            <thead><tr><th>{t("When")}</th><th>{t("Actor")}</th><th>{t("Action")}</th><th>{t("Target")}</th><th>{t("Detail")}</th><th>{t("IP")}</th></tr></thead>
             <tbody>
               {audit.data.map((a) => (
                 <tr key={a.id}>
@@ -365,6 +371,7 @@ function AuditTab() {
 }
 
 function AccountTab() {
+  const { t } = useT();
   const user = useUser();
   const { logout } = useAuth();
   const toast = useToast();
@@ -379,7 +386,7 @@ function AccountTab() {
     setError(null);
     try {
       await api.post("/api/auth/change-password", { current_password: current, new_password: next });
-      toast("ok", "Password changed.");
+      toast("ok", t("Password changed."));
       setCurrent("");
       setNext("");
     } catch (err) {
@@ -390,28 +397,28 @@ function AccountTab() {
   }
 
   return (
-    <div className="grid gap-5 xl:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
       <Card>
-        <CardHeader title="Signed in" />
+        <CardHeader title={t("Signed in")} />
         <div className="p-5">
-          <KV k="Username">{user.username}</KV>
-          <KV k="Full name">{user.full_name || "–"}</KV>
-          <KV k="Role"><span className="capitalize">{user.role}</span></KV>
-          <KV k="Last sign-in">{dateTime(user.last_login_at)}</KV>
-          <Button className="mt-4" onClick={() => void logout()}>Sign out</Button>
+          <KV k={t("Username")}>{user.username}</KV>
+          <KV k={t("Full name")}>{user.full_name || "–"}</KV>
+          <KV k={t("Role")}><span className="capitalize">{user.role}</span></KV>
+          <KV k={t("Last sign-in")}>{dateTime(user.last_login_at)}</KV>
+          <Button className="mt-4" onClick={() => void logout()}>{t("Sign out")}</Button>
         </div>
       </Card>
       <Card>
-        <CardHeader title="Change password" />
+        <CardHeader title={t("Change password")} />
         <form onSubmit={submit} className="space-y-4 p-5">
-          <Field label="Current password">
+          <Field label={t("Current password")}>
             <input className="input" type="password" required autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
           </Field>
-          <Field label="New password" hint="At least 10 characters, mixing letters with digits or symbols.">
+          <Field label={t("New password")} hint={t("At least 10 characters, mixing letters with digits or symbols.")}>
             <input className="input" type="password" required autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
           </Field>
           {error && <Notice tone="bad">{error}</Notice>}
-          <Button type="submit" variant="primary" loading={busy} disabled={!current || !next}>Change password</Button>
+          <Button type="submit" variant="primary" loading={busy} disabled={!current || !next}>{t("Change password")}</Button>
         </form>
       </Card>
     </div>

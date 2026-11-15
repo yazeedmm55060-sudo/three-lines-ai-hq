@@ -26,7 +26,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useAuth, useUser } from "@/lib/auth";
 import { useLive, useLiveRefresh } from "@/lib/live";
 import { useApi } from "@/lib/useApi";
-import { Badge, cx } from "./ui";
+import { Badge, cx, LanguageToggle } from "./ui";
+import { useT } from "@/lib/i18n";
 
 interface Status {
   provider_ready: boolean;
@@ -72,6 +73,7 @@ const NAV: { group: string; items: { href: string; label: string; icon: typeof B
 ];
 
 function Logo() {
+  const { t } = useT();
   return (
     <div className="flex items-center gap-3 px-5 py-5">
       <div className="flex size-9 flex-col items-center justify-center gap-[3px] rounded-xl border border-accent/40 bg-accent/10" aria-hidden>
@@ -80,8 +82,8 @@ function Logo() {
         <span className="h-[2px] w-4 rounded bg-violet" />
       </div>
       <div className="leading-tight">
-        <div className="text-[13px] font-semibold tracking-[0.14em] text-fg">THREE LINES</div>
-        <div className="text-[11px] tracking-[0.2em] text-muted">AI HQ</div>
+        <div className="text-[13px] font-semibold tracking-[0.14em] text-fg">{t("THREE LINES")}</div>
+        <div className="text-[11px] tracking-[0.2em] text-muted">{t("AI HQ")}</div>
       </div>
     </div>
   );
@@ -92,6 +94,7 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
+  const { t } = useT();
   const pathname = usePathname();
   const user = useUser();
   const { logout } = useAuth();
@@ -110,7 +113,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="flex-1 overflow-y-auto px-3 pb-4">
         {NAV.map((group) => (
           <div key={group.group} className="mb-4">
-            <div className="label px-3 pb-1.5">{group.group}</div>
+            <div className="label px-3 pb-1.5">{t(group.group)}</div>
             {group.items.map((item) => {
               const active = isActive(pathname, item.href);
               const Icon = item.icon;
@@ -124,11 +127,11 @@ export function Shell({ children }: { children: ReactNode }) {
                     active ? "bg-accent/12 text-fg" : "text-muted hover:bg-white/[0.04] hover:text-soft",
                   )}
                 >
-                  {active && <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-accent" />}
+                  {active && <span className="absolute inset-y-2 start-0 w-[3px] rounded-full bg-accent" />}
                   <Icon className={cx("size-[17px]", active ? "text-accent" : "text-muted group-hover:text-soft")} />
-                  <span className="flex-1 truncate">{item.label}</span>
+                  <span className="flex-1 truncate">{t(item.label)}</span>
                   {item.href === "/approvals" && pending > 0 && <Badge tone="warn">{pending}</Badge>}
-                  {item.href === "/workflows" && running > 0 && <Badge tone="info">{running} live</Badge>}
+                  {item.href === "/workflows" && running > 0 && <Badge tone="info">{running} {t("live")}</Badge>}
                 </Link>
               );
             })}
@@ -142,9 +145,9 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
           <div className="min-w-0 flex-1 leading-tight">
             <div className="truncate text-[13px] font-medium text-fg">{user.full_name || user.username}</div>
-            <div className="text-[11px] capitalize text-muted">{user.role}</div>
+            <div className="text-[11px] capitalize text-muted">{t(user.role)}</div>
           </div>
-          <button onClick={() => void logout()} title="Sign out" aria-label="Sign out" className="rounded-lg p-2 text-muted hover:bg-white/5 hover:text-fg">
+          <button onClick={() => void logout()} title={t("Sign out")} aria-label={t("Sign out")} className="rounded-lg p-2 text-muted hover:bg-white/5 hover:text-fg">
             <LogOut className="size-4" />
           </button>
         </div>
@@ -153,40 +156,41 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen lg:pl-[264px]">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] border-r border-line bg-panel/80 backdrop-blur-xl lg:block">{sidebar}</aside>
+    <div className="min-h-screen lg:ps-[264px]">
+      <aside className="fixed inset-y-0 start-0 z-30 hidden w-[264px] border-e border-line bg-panel/80 backdrop-blur-xl lg:block">{sidebar}</aside>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[264px] border-r border-line bg-panel">{sidebar}</aside>
+          <aside className="absolute inset-y-0 start-0 w-[264px] border-e border-line bg-panel">{sidebar}</aside>
         </div>
       )}
 
       <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-bg/75 px-4 backdrop-blur-xl sm:px-6">
-        <button className="rounded-lg p-2 text-muted hover:bg-white/5 lg:hidden" onClick={() => setOpen((v) => !v)} aria-label="Toggle navigation">
+        <button className="rounded-lg p-2 text-muted hover:bg-white/5 lg:hidden" onClick={() => setOpen((v) => !v)} aria-label={t("Toggle navigation")}>
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
         <div className="flex-1" />
+        <LanguageToggle />
         {health.data && !health.data.provider_ready && (
           <Link href="/settings">
-            <Badge tone="warn" title="No ANTHROPIC_API_KEY or OPENAI_API_KEY is configured. Agents cannot run until one is added to ai-hq/.env.">
-              No AI provider key
+            <Badge tone="warn" title={t("No ANTHROPIC_API_KEY or OPENAI_API_KEY is configured. Agents cannot run until one is added to ai-hq/.env.")}>
+              {t("No AI provider key")}
             </Badge>
           </Link>
         )}
         {health.data?.odoo_mode === "mock" && (
           <Link href="/odoo">
-            <Badge tone="warn" title="Odoo is in demo mode: business data shown is fictional sample data.">
-              Odoo: demo data
+            <Badge tone="warn" title={t("Odoo is in demo mode: business data shown is fictional sample data.")}>
+              {t("Odoo: demo data")}
             </Badge>
           </Link>
         )}
         <span
           className={cx("inline-flex items-center gap-1.5 text-xs", status === "open" ? "text-ok" : "text-muted")}
-          title={status === "open" ? "Receiving live events from the backend" : "Live event stream is not connected; reconnecting"}
+          title={t(status === "open" ? "Receiving live events from the backend" : "Live event stream is not connected; reconnecting")}
         >
           {status === "open" ? <Wifi className="size-3.5" /> : <WifiOff className="size-3.5" />}
-          {status === "open" ? "Live" : status === "connecting" ? "Connecting…" : "Offline"}
+          {t(status === "open" ? "Live" : status === "connecting" ? "Connecting…" : "Offline")}
         </span>
       </header>
 

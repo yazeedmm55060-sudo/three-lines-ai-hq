@@ -12,6 +12,7 @@ from sqlalchemy import JSON, Text, event
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.sql import expression
 from sqlalchemy.types import TypeDecorator, UserDefinedType
@@ -113,6 +114,11 @@ def get_engine() -> AsyncEngine:
         kwargs: dict = {"pool_pre_ping": True}
         if settings.is_sqlite:
             kwargs = {"connect_args": {"timeout": 30}}
+        elif settings.environment == "test":
+            # asyncpg connections belong to the event loop that opened them. Tests drive the
+            # app from several loops (extra TestClients, asyncio.run), so pooled connections
+            # would be reused across loops. The server runs one loop and keeps the pool.
+            kwargs = {"poolclass": NullPool}
         _engine = create_async_engine(settings.database_url, **kwargs)
         if settings.is_sqlite:
 

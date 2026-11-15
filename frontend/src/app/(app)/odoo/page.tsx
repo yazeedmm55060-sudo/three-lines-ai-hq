@@ -8,6 +8,7 @@ import { Badge, Button, Card, CardHeader, DemoBadge, ErrorBox, KV, Loading, Moda
 import { api, errorMessage } from "@/lib/api";
 import { denied, useUser } from "@/lib/auth";
 import { useApi } from "@/lib/useApi";
+import { useT } from "@/lib/i18n";
 
 interface OdooStatus {
   mode: "mock" | "live";
@@ -24,6 +25,7 @@ interface OdooStatus {
 }
 
 export default function OdooPage() {
+  const { t } = useT();
   const user = useUser();
   const toast = useToast();
   const status = useApi<OdooStatus>("/api/odoo/status");
@@ -54,7 +56,7 @@ export default function OdooPage() {
     setSwitching(true);
     try {
       await api.post("/api/odoo/mode", { mode: switchTo });
-      toast("ok", switchTo === "live" ? "Switched to the live Odoo server." : "Switched to demo data.");
+      toast("ok", t(switchTo === "live" ? "Switched to the live Odoo server." : "Switched to demo data."));
       setSwitchTo(null);
       setTestResult(null);
       status.reload();
@@ -68,11 +70,11 @@ export default function OdooPage() {
   return (
     <>
       <PageHeader
-        title="Odoo Integration"
-        description="The ERP adapter the agents read from. It starts in demo mode with fictional data; a real Odoo server is configured in ai-hq/.env."
+        title={t("Odoo Integration")}
+        description={t("The ERP adapter the agents read from. It starts in demo mode with fictional data; a real Odoo server is configured in ai-hq/.env.")}
         actions={
           <Button icon={<RefreshCw className="size-4" />} loading={testing} unavailable={adminOnly} onClick={() => void test()}>
-            Test connection
+            {t("Test connection")}
           </Button>
         }
       />
@@ -81,98 +83,98 @@ export default function OdooPage() {
       {s && (
         <div className="space-y-5">
           {s.mode === "mock" && (
-            <Notice tone="warn" title="Demo mode: no Odoo server is connected">
-              Every employee, invoice, order and project shown in this system is fictional sample data generated on this computer. Figures on the Finance and HR pages and in agent answers come from it until live mode is enabled.
+            <Notice tone="warn" title={t("Demo mode: no Odoo server is connected")}>
+              {t("Every employee, invoice, order and project shown in this system is fictional sample data generated on this computer. Figures on the Finance and HR pages and in agent answers come from it until live mode is enabled.")}
             </Notice>
           )}
-          {s.mode === "live" && !s.connected && <Notice tone="bad" title="The live Odoo server is not reachable">{s.error}</Notice>}
+          {s.mode === "live" && !s.connected && <Notice tone="bad" title={t("The live Odoo server is not reachable")}>{s.error}</Notice>}
           {s.warnings?.map((w) => <Notice key={w} tone="warn">{w}</Notice>)}
           {testResult && (
-            <Notice tone={testResult.connected ? "ok" : "bad"} title={testResult.connected ? "Connection test passed" : "Connection test failed"}>
-              {testResult.connected
+            <Notice tone={testResult.connected ? "ok" : "bad"} title={t(testResult.connected ? "Connection test passed" : "Connection test failed")}>
+              {t(testResult.connected
                 ? testResult.mode === "mock"
                   ? "The demo adapter answered. This does not test a real Odoo server; switch to live mode to test one."
                   : `Odoo ${testResult.server_version} answered over ${testResult.protocol}.`
-                : testResult.error}
+                : testResult.error)}
             </Notice>
           )}
 
-          <div className="grid gap-5 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
             <Card glow={s.connected}>
-              <CardHeader title="Connection" action={<Plug className="size-4 text-muted" />} />
+              <CardHeader title={t("Connection")} action={<Plug className="size-4 text-muted" />} />
               <div className="p-5">
                 <div className="mb-3 flex items-center gap-2">
                   {s.connected ? <CircleCheck className="size-5 text-ok" /> : <CircleX className="size-5 text-bad" />}
-                  <span className="text-[15px] font-semibold">{s.mode === "mock" ? "Demo adapter" : s.connected ? "Connected" : "Not connected"}</span>
-                  {s.mode === "mock" ? <DemoBadge /> : <Badge tone="ok">LIVE</Badge>}
+                  <span className="text-[15px] font-semibold">{t(s.mode === "mock" ? "Demo adapter" : s.connected ? "Connected" : "Not connected")}</span>
+                  {s.mode === "mock" ? <DemoBadge /> : <Badge tone="ok">{t("LIVE")}</Badge>}
                 </div>
-                <KV k="Active mode">{s.mode}</KV>
-                <KV k="Default in .env">{s.configured_mode}</KV>
-                <KV k="Server version">{s.server_version ?? "–"}</KV>
-                <KV k="Protocol">{s.protocol ?? "–"}</KV>
+                <KV k={t("Active mode")}>{s.mode}</KV>
+                <KV k={t("Default in .env")}>{s.configured_mode}</KV>
+                <KV k={t("Server version")}>{s.server_version ?? "–"}</KV>
+                <KV k={t("Protocol")}>{s.protocol ?? "–"}</KV>
                 <div className="mt-4 flex gap-2">
                   <Button size="sm" className="flex-1" variant={s.mode === "mock" ? "primary" : "secondary"} disabled={s.mode === "mock"} unavailable={adminOnly} onClick={() => setSwitchTo("mock")}>
-                    Use demo data
+                    {t("Use demo data")}
                   </Button>
                   <Button
                     size="sm"
                     className="flex-1"
                     variant={s.mode === "live" ? "primary" : "secondary"}
                     disabled={s.mode === "live"}
-                    unavailable={adminOnly ?? (liveReady ? undefined : "Unavailable: set ODOO_URL, ODOO_DB, ODOO_USERNAME and ODOO_API_KEY in ai-hq/.env first.")}
+                    unavailable={t(adminOnly ?? (liveReady ? undefined : "Unavailable: set ODOO_URL, ODOO_DB, ODOO_USERNAME and ODOO_API_KEY in ai-hq/.env first."))}
                     onClick={() => setSwitchTo("live")}
                   >
-                    Use live Odoo
+                    {t("Use live Odoo")}
                   </Button>
                 </div>
               </div>
             </Card>
 
             <Card>
-              <CardHeader title="Live server settings" subtitle="Read from ai-hq/.env on the backend" />
+              <CardHeader title={t("Live server settings")} subtitle={t("Read from ai-hq/.env on the backend")} />
               <div className="p-5">
                 {Object.entries(s.live_settings_present).map(([key, present]) => (
                   <div key={key} className="flex items-center justify-between border-b border-line/50 py-2 text-[13px] last:border-0">
                     <span className="font-mono text-[12px] text-soft">{key}</span>
-                    {present ? <Badge tone="ok">set</Badge> : <Badge>not set</Badge>}
+                    {present ? <Badge tone="ok">{t("set")}</Badge> : <Badge>{t("not set")}</Badge>}
                   </div>
                 ))}
                 <p className="mt-3 text-[12px] leading-relaxed text-muted">
-                  Only whether each value is set is shown. The URL, database, user and API key never leave the backend. Edit the file and restart the backend to change them.
+                  {t("Only whether each value is set is shown. The URL, database, user and API key never leave the backend. Edit the file and restart the backend to change them.")}
                 </p>
               </div>
             </Card>
 
             <Card>
-              <CardHeader title="Write protection" action={<Lock className="size-4 text-muted" />} />
+              <CardHeader title={t("Write protection")} action={<Lock className="size-4 text-muted" />} />
               <div className="space-y-3 p-5 text-[13px]">
                 <div className="flex items-center gap-2">
-                  <Badge tone={s.writes_enabled ? "warn" : "ok"}>{s.writes_enabled ? "Writes enabled" : "Read-only"}</Badge>
-                  <span className="font-mono text-[11.5px] text-muted">ODOO_ALLOW_WRITE={String(s.writes_enabled)}</span>
+                  <Badge tone={s.writes_enabled ? "warn" : "ok"}>{t(s.writes_enabled ? "Writes enabled" : "Read-only")}</Badge>
+                  <span className="font-mono text-[11.5px] text-muted">{t("ODOO_ALLOW_WRITE=")}{String(s.writes_enabled)}</span>
                 </div>
                 <p className="leading-relaxed text-muted">
-                  Agents can never write to Odoo. They can only propose a change, which waits in the{" "}
-                  <Link href="/approvals" className="text-accent hover:underline">Approval Center</Link> for an administrator.{" "}
-                  {s.writes_enabled ? "An approved change is then written to Odoo." : "While read-only, even an approved change is recorded but not written."}
+                  {t("Agents can never write to Odoo. They can only propose a change, which waits in the")}{" "}
+                  <Link href="/approvals" className="text-accent hover:underline">{t("Approval Center")}</Link> {t("for an administrator.")}{" "}
+                  {t(s.writes_enabled ? "An approved change is then written to Odoo." : "While read-only, even an approved change is recorded but not written.")}
                 </p>
-                <p className="leading-relaxed text-muted">Only the fields listed as writable below can ever be changed.</p>
+                <p className="leading-relaxed text-muted">{t("Only the fields listed as writable below can ever be changed.")}</p>
               </div>
             </Card>
           </div>
 
           <Card>
-            <CardHeader title="Resources" subtitle="What the adapter exposes, in one normalised shape for every Odoo version" />
+            <CardHeader title={t("Resources")} subtitle={t("What the adapter exposes, in one normalised shape for every Odoo version")} />
             <div className="overflow-x-auto">
               <table className="tbl">
-                <thead><tr><th>Resource</th><th>Odoo model</th><th>Records</th><th>Fields read</th><th>Writable after approval</th></tr></thead>
+                <thead><tr><th>{t("Resource")}</th><th>{t("Odoo model")}</th><th>{t("Records")}</th><th>{t("Fields read")}</th><th>{t("Writable after approval")}</th></tr></thead>
                 <tbody>
                   {s.resources.map((r) => (
                     <tr key={r.key} className={cx("clickable", resource === r.key && "bg-accent/5")} onClick={() => setResource(r.key)}>
-                      <td className="font-medium text-fg">{r.label}</td>
+                      <td className="font-medium text-fg">{t(r.label)}</td>
                       <td className="font-mono text-[12px]">{r.model}</td>
                       <td className="num">{r.count ?? "–"}</td>
                       <td className="max-w-[360px] text-[12px] text-muted">{r.fields.join(", ")}</td>
-                      <td className="text-[12px]">{r.writable.length ? r.writable.join(", ") : <span className="text-muted">none</span>}</td>
+                      <td className="text-[12px]">{r.writable.length ? r.writable.join(", ") : <span className="text-muted">{t("none")}</span>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -182,14 +184,14 @@ export default function OdooPage() {
 
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4">
-              <h2 className="text-[15px] font-semibold">Record browser</h2>
+              <h2 className="text-[15px] font-semibold">{t("Record browser")}</h2>
               <Tabs value={resource} onChange={setResource} tabs={s.resources.map((r) => ({ id: r.key, label: r.label }))} />
             </div>
             <OdooRecords resource={resource} />
           </Card>
 
-          <Notice tone="info" title="Live integration status">
-            The live adapter supports XML-RPC (Odoo 18 and older) and the JSON-2 API (Odoo 19+), chosen from the server version. It has not yet been run against a real Odoo server from this installation, so treat the first live connection as a test.
+          <Notice tone="info" title={t("Live integration status")}>
+            {t("The live adapter supports XML-RPC (Odoo 18 and older) and the JSON-2 API (Odoo 19+), chosen from the server version. It has not yet been run against a real Odoo server from this installation, so treat the first live connection as a test.")}
           </Notice>
         </div>
       )}
@@ -197,18 +199,18 @@ export default function OdooPage() {
       <Modal
         open={switchTo !== null}
         onClose={() => setSwitchTo(null)}
-        title={switchTo === "live" ? "Switch to the live Odoo server?" : "Switch to demo data?"}
+        title={t(switchTo === "live" ? "Switch to the live Odoo server?" : "Switch to demo data?")}
         footer={
           <>
-            <Button onClick={() => setSwitchTo(null)}>Cancel</Button>
-            <Button variant="primary" loading={switching} onClick={() => void changeMode()}>Switch</Button>
+            <Button onClick={() => setSwitchTo(null)}>{t("Cancel")}</Button>
+            <Button variant="primary" loading={switching} onClick={() => void changeMode()}>{t("Switch")}</Button>
           </>
         }
       >
         <p className="text-sm leading-relaxed text-soft">
-          {switchTo === "live"
+          {t(switchTo === "live"
             ? "Agents and dashboards will read real company records from the Odoo server configured in ai-hq/.env. Writes still need an approval."
-            : "Agents and dashboards will read fictional sample data. Nothing is sent to an Odoo server."}
+            : "Agents and dashboards will read fictional sample data. Nothing is sent to an Odoo server.")}
         </p>
       </Modal>
     </>

@@ -199,7 +199,10 @@ def _extract_xlsx(path: Path) -> Extracted:
 
 def _extract_txt(path: Path) -> Extracted:
     raw = path.read_bytes()
-    for encoding in ("utf-8-sig", "utf-16", "cp1256", "latin-1"):
+    # UTF-16 only with its byte-order mark: without one, almost any even-length byte string "decodes" as
+    # UTF-16, which silently turned Windows-Arabic (cp1256) files into unreadable text.
+    candidates = ("utf-16",) if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else ("utf-8-sig", "cp1256", "latin-1")
+    for encoding in candidates:
         try:
             text = raw.decode(encoding)
             break

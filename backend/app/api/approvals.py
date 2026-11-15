@@ -2,12 +2,13 @@
 and only then (and only if Odoo writes are enabled) is anything executed."""
 from __future__ import annotations
 
+import logging
 import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..audit import audit_user
@@ -21,6 +22,7 @@ from ..security import client_ip, get_current_user, require_role
 from .serializers import approval_out
 
 router = APIRouter(prefix="/api/approvals", tags=["approvals"])
+log = logging.getLogger("aihq.approvals")
 
 
 class Decision(BaseModel):
@@ -52,23 +54,33 @@ async def list_approvals(status: str | None = None, db: AsyncSession = Depends(g
     }
 
 
-async def _pending(db: AsyncSession, approval_id: uuid.UUID) -> Approval:
-    approval = await db.get(Approval, approval_id)
-    if approval is None:
-        raise HTTPException(404, "Approval request not found.")
-    if approval.status != "pending":
-        raise HTTPException(409, f"This request was already {approval.status}.")
+async def _claim(db: AsyncSession, approval_id: uuid.UUID, new_status: str, user: User, note: str) -> Approval:
+    """Move a pending request to its decision in one conditional UPDATE.
+
+    Two clicks (or two administrators) at the same moment both saw 'pending' with a read-then-write,
+    so an approved Odoo change could be executed twice. Only the request whose UPDATE matches
+    status='pending' wins; the other gets 409."""
+    claimed = await db.execute(
+        update(Approval)
+        .where(Approval.id == approval_id, Approval.status == "pending")
+        .values(status=new_status, decided_by=user.id, decision_note=note.strip() or None,
+                decided_at=datetime.now(timezone.utc))
+    )
+    if claimed.rowcount != 1:
+        await db.rollback()
+        current = await db.get(Approval, approval_id)
+        if current is None:
+            raise HTTPException(404, "Approval request not found.")
+        raise HTTPException(409, f"This request was already {current.status}.")
+    approval = await db.get(Approval, approval_id, populate_existing=True)
+    assert approval is not None
     return approval
 
 
 @router.post("/{approval_id}/approve")
 async def approve(approval_id: uuid.UUID, body: Decision, request: Request, db: AsyncSession = Depends(get_db),
                   user: User = Depends(require_role("admin"))):
-    approval = await _pending(db, approval_id)
-    approval.status = "approved"
-    approval.decided_by = user.id
-    approval.decision_note = body.note.strip() or None
-    approval.decided_at = datetime.now(timezone.utc)
+    approval = await _claim(db, approval_id, "approved", user, body.note)
     audit_user(db, user, "approval.approved", resource_type="approval", resource_id=str(approval.id),
                detail={"action_type": approval.action_type, "title": approval.title}, ip=client_ip(request))
     await db.commit()  # the decision is durable before anything is executed
@@ -91,6 +103,11 @@ async def approve(approval_id: uuid.UUID, body: Decision, request: Request, db: 
             except OdooError as exc:
                 approval.status = "failed"
                 approval.execution_result = {"executed": False, "reason": str(exc)}
+            except Exception as exc:  # never leave an approved request without an outcome
+                log.exception("approval %s execution crashed", approval.id)
+                approval.status = "failed"
+                approval.execution_result = {"executed": False,
+                                             "reason": f"Unexpected error: {type(exc).__name__}: {exc}"[:500]}
         audit_user(db, user, "approval.execution", resource_type="approval", resource_id=str(approval.id),
                    detail={"status": approval.status, "result": approval.execution_result}, ip=client_ip(request))
     else:
@@ -107,11 +124,7 @@ async def approve(approval_id: uuid.UUID, body: Decision, request: Request, db: 
 @router.post("/{approval_id}/reject")
 async def reject(approval_id: uuid.UUID, body: Decision, request: Request, db: AsyncSession = Depends(get_db),
                  user: User = Depends(require_role("admin"))):
-    approval = await _pending(db, approval_id)
-    approval.status = "rejected"
-    approval.decided_by = user.id
-    approval.decision_note = body.note.strip() or None
-    approval.decided_at = datetime.now(timezone.utc)
+    approval = await _claim(db, approval_id, "rejected", user, body.note)
     audit_user(db, user, "approval.rejected", resource_type="approval", resource_id=str(approval.id),
                detail={"action_type": approval.action_type, "title": approval.title}, ip=client_ip(request))
     await db.commit()

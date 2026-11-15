@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { ToastProvider } from "@/components/ui";
 import { AuthProvider, useAuth } from "@/lib/auth";
+import { I18nProvider } from "@/lib/i18n";
 import { LiveProvider } from "@/lib/live";
 
 function Live({ children }: { children: ReactNode }) {
@@ -12,10 +13,12 @@ function Live({ children }: { children: ReactNode }) {
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <AuthProvider>
-      <Live>
-        <ToastProvider>{children}</ToastProvider>
-      </Live>
-    </AuthProvider>
+    <I18nProvider>
+      <AuthProvider>
+        <Live>
+          <ToastProvider>{children}</ToastProvider>
+        </Live>
+      </AuthProvider>
+    </I18nProvider>
   );
 }

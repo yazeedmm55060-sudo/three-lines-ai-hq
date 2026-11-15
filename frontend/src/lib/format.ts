@@ -25,11 +25,12 @@ export function fullNumber(n: number | null | undefined): string {
 
 export function duration(ms: number | null | undefined): string {
   if (ms === null || ms === undefined) return "–";
-  if (ms < 1000) return `${Math.round(ms)} ms`;
+  const ar = fmtLang === "ar";
+  if (ms < 1000) return ar ? `${Math.round(ms)} ملي ث` : `${Math.round(ms)} ms`;
   const s = ms / 1000;
-  if (s < 60) return `${s.toFixed(s < 10 ? 1 : 0)} s`;
+  if (s < 60) return ar ? `${s.toFixed(s < 10 ? 1 : 0)} ث` : `${s.toFixed(s < 10 ? 1 : 0)} s`;
   const m = Math.floor(s / 60);
-  return `${m}m ${Math.round(s - m * 60)}s`;
+  return ar ? `${m} د ${Math.round(s - m * 60)} ث` : `${m}m ${Math.round(s - m * 60)}s`;
 }
 
 export function elapsed(start: string | null | undefined, end: string | null | undefined, now = Date.now()): number | null {
@@ -40,16 +41,23 @@ export function elapsed(start: string | null | undefined, end: string | null | u
   return Math.max(0, b - a);
 }
 
+let fmtLang: "ar" | "en" = "en";
+/** Called by the language provider so relative times follow the chosen language. */
+export function setFormatLang(lang: "ar" | "en"): void {
+  fmtLang = lang;
+}
+
 export function timeAgo(iso: string | null | undefined, now = Date.now()): string {
   if (!iso) return "–";
   const t = Date.parse(iso);
   if (Number.isNaN(t)) return "–";
   const s = Math.round((now - t) / 1000);
-  if (s < 5) return "just now";
-  if (s < 60) return `${s}s ago`;
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return `${Math.floor(s / 86400)}d ago`;
+  const ar = fmtLang === "ar";
+  if (s < 5) return ar ? "الآن" : "just now";
+  if (s < 60) return ar ? `قبل ${s} ث` : `${s}s ago`;
+  if (s < 3600) return ar ? `قبل ${Math.floor(s / 60)} د` : `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return ar ? `قبل ${Math.floor(s / 3600)} س` : `${Math.floor(s / 3600)}h ago`;
+  return ar ? `قبل ${Math.floor(s / 86400)} يوم` : `${Math.floor(s / 86400)}d ago`;
 }
 
 export function dateTime(iso: string | null | undefined): string {

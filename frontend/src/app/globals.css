@@ -74,6 +74,9 @@
     border-radius: 14px;
     box-shadow: var(--shadow-card);
     backdrop-filter: blur(6px);
+    /* Cards are grid/flex items: without this, one long `truncate` line (a request title) widens the
+       whole column past the screen instead of being cut with an ellipsis. */
+    min-width: 0;
   }
   .label {
     font-size: 11px;
@@ -109,7 +112,7 @@
     border-collapse: collapse;
   }
   .tbl th {
-    text-align: left;
+    text-align: start;
     font-size: 11px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -205,4 +208,25 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Arabic: letter-spacing breaks the joins between letters, so it is removed in RTL. */
+[dir="rtl"] .label,
+[dir="rtl"] [class*="tracking-"] {
+  letter-spacing: normal;
+}
+[dir="rtl"] body {
+  font-family: var(--font-geist-sans), "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+}
+/* Code, ids and model names read left to right inside Arabic text. */
+[dir="rtl"] pre,
+[dir="rtl"] .font-mono {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/* An Arabic hint inside a monospace field: a monospace font gives every letter the same cell, which
+   pulls Arabic letters apart. The placeholder uses the normal font; typed model ids stay monospace. */
+[dir="rtl"] .font-mono::placeholder {
+  font-family: var(--font-geist-sans), "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+  letter-spacing: normal;
 }

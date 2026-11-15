@@ -167,6 +167,8 @@ def test_dashboard_page(client, seeded):
     keys(d["tokens"], "input", "output", "cache_read")
     keys(d["finance"], "receivables_open", "receivables_overdue", "payables_open", "currency", "monthly")
     keys(d["recent_workflows"][0], "id", "request", "status", "created_at", "agent_calls")
+    # Times must carry a timezone, or browsers read SQLite's naive UTC values as local time.
+    assert d["recent_workflows"][0]["created_at"].endswith("+00:00"), d["recent_workflows"][0]["created_at"]
     ops = client.get("/api/operations/summary").json()
     keys(ops, "projects_at_risk", "late_purchase_orders", "open_purchase_orders", "project_count")
     reports = client.get("/api/reports").json()
@@ -318,6 +320,9 @@ def test_account_and_session_endpoints(client):
     assert other.post("/api/auth/change-password", json={"current_password": "Another-Pass-9", "new_password": ADMIN["password"]}).status_code == 200
     assert other.post("/api/auth/logout").status_code == 200
     assert other.get("/api/auth/me").status_code == 401
+    # Changing the password ends every older session, including the shared test client's: sign in again.
+    assert client.get("/api/auth/me").status_code == 401
+    assert client.post("/api/auth/login", json={"username": "admin", "password": ADMIN["password"]}).status_code == 200
 
 
 def test_report_and_document_delete(client, seeded):

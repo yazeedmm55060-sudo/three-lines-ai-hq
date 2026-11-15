@@ -140,3 +140,65 @@ def test_websocket_requires_session_and_allowed_origin(client):
         assert hello["type"] == "hello" and hello["user"] == "admin"
         ws.send_text("ping")
         assert ws.receive_json()["type"] == "pong"
+
+
+def test_password_change_ends_older_sessions(client):
+    """A stolen session must not survive the victim changing the password (or an admin resetting it)."""
+    client.post("/api/users", json={"username": "rotator", "password": "Rotate-Passw0rd-1", "role": "operator"})
+    user = TestClient(client.app)
+    elsewhere = TestClient(client.app)  # the same account signed in on another device
+    for c in (user, elsewhere):
+        assert c.post("/api/auth/login", json={"username": "rotator", "password": "Rotate-Passw0rd-1"}).status_code == 200
+    assert elsewhere.get("/api/auth/me").status_code == 200
+
+    r = user.post("/api/auth/change-password",
+                  json={"current_password": "Rotate-Passw0rd-1", "new_password": "Rotate-Passw0rd-2"})
+    assert r.status_code == 200
+    assert user.get("/api/auth/me").status_code == 200        # this browser got a fresh session
+    assert elsewhere.get("/api/auth/me").status_code == 401   # the older session is gone
+
+    uid = user.get("/api/auth/me").json()["id"]
+    assert client.patch(f"/api/users/{uid}", json={"password": "Rotate-Passw0rd-3"}).status_code == 200
+    assert user.get("/api/auth/me").status_code == 401        # an admin reset ends it too
+    assert user.post("/api/auth/login", json={"username": "rotator", "password": "Rotate-Passw0rd-3"}).status_code == 200
+
+
+def test_two_simultaneous_approvals_execute_only_once(client):
+    """Two clicks / two admins at the same moment: exactly one decision wins, the other gets 409."""
+    import asyncio
+
+    from fastapi import HTTPException
+    from sqlalchemy import select
+
+    from app.api.approvals import _claim
+    from app.db import get_sessionmaker
+    from app.models import Approval, User
+
+    async def scenario():
+        maker = get_sessionmaker()
+        async with maker() as db:
+            admin = (await db.execute(select(User).where(User.role == "admin"))).scalars().first()
+            approval = Approval(requested_by_agent="finance", action_type="financial_transaction",
+                                title="Race test", summary="Pay vendor", status="pending")
+            db.add(approval)
+            await db.commit()
+            approval_id = approval.id
+
+        async def decide(new_status):
+            async with maker() as db:
+                try:
+                    await _claim(db, approval_id, new_status, admin, "")
+                    await db.commit()
+                    return new_status
+                except HTTPException as exc:
+                    return exc.status_code
+
+        outcomes = await asyncio.gather(decide("approved"), decide("rejected"), decide("approved"))
+        async with maker() as db:
+            final = (await db.get(Approval, approval_id)).status
+        return outcomes, final
+
+    outcomes, final = asyncio.run(scenario())
+    winners = [o for o in outcomes if o != 409]
+    assert len(winners) == 1 and outcomes.count(409) == 2, outcomes
+    assert final == winners[0]

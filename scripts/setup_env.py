@@ -31,7 +31,7 @@ def main() -> None:
         text = example.replace("SECRET_KEY=", f"SECRET_KEY={secrets.token_urlsafe(48)}", 1)
         text = text.replace("POSTGRES_PASSWORD=", f"POSTGRES_PASSWORD={pg_password}", 1)
         text = text.replace(
-            "DATABASE_URL=", f"DATABASE_URL=postgresql+asyncpg://aihq:{pg_password}@localhost:5432/aihq", 1
+            "DATABASE_URL=", f"DATABASE_URL=postgresql+asyncpg://aihq:{pg_password}@127.0.0.1:5432/aihq", 1
         )
         ENV.write_text(text, encoding="utf-8")
         print(f"Created {ENV} with a new SECRET_KEY and database password.")

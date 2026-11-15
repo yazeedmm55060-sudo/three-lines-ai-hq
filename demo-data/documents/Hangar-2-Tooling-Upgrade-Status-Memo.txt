@@ -1,0 +1,16 @@
+FICTIONAL DEMO DOCUMENT, FOR DEMONSTRATION ONLY — وثيقة تجريبية وهمية
+INTERNAL MEMO
+To: Operations Manager    From: Engineering    Date: 2026-11-02
+Subject: Hangar 2 tooling upgrade — status and risk
+
+The Hangar 2 tooling upgrade project is behind schedule. Two of five tooling packages have been installed.
+Main causes:
+- The hydraulic test bench from the vendor arrived 26 days late.
+- Calibration of the new torque tooling (spec TS-GSE-011) is waiting for an external laboratory slot.
+
+Budget: actual spend is above plan because of expedited freight and overtime. We expect the project to need about 12% more than its approved budget.
+
+Requests:
+1. Approve a revised completion date of 2027-01-31.
+2. Decide whether to apply the late-delivery damages in the vendor agreement.
+3. Prioritise in-house calibration lab expansion to reduce dependence on external slots.

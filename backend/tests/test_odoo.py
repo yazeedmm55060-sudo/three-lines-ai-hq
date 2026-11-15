@@ -150,3 +150,14 @@ def test_demo_search_uses_the_same_fields_as_live():
     by_partner = run(adapter.search("invoices", search=invoices[0]["partner"], limit=200))
     assert by_partner and all(r["partner"] == invoices[0]["partner"] for r in by_partner)
     assert run(adapter.search("invoices", search="posted", limit=200)) == []  # state is not a search field
+
+
+def test_empty_search_explains_why_instead_of_returning_nothing():
+    """An agent that guessed state='open' (no such invoice state) is told which states exist."""
+    from app.agents.tools import OdooSearchArgs, _empty_result_hint
+
+    adapter = MockOdooAdapter(today=date(2026, 1, 15))
+    hint = run(_empty_result_hint(adapter, OdooSearchArgs(resource="invoices", search="Najd", state="open")))
+    assert "state 'open'" in hint and "posted" in hint and "payment_state" in hint
+    hint = run(_empty_result_hint(adapter, OdooSearchArgs(resource="customers", search="نجد")))
+    assert "English" in hint
