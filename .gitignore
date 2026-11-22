@@ -9,3 +9,9 @@ frontend/next-env.d.ts
 *.sqlite3
 *.db
 frontend/*.tsbuildinfo
+
+# Carried over from the code-typing-trainer root .gitignore
+node_modules/
+*.log
+backups/
+.DS_Store

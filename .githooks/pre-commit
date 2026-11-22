@@ -1,0 +1,16 @@
+#!/bin/sh
+# Keeps this repository to one project: refuses new top-level folders and nested repositories.
+# A new project belongs in its own folder and its own GitHub repository.
+ALLOWED=".githooks backend demo-data docs frontend infra scripts"
+
+fail=0
+for dir in $(git diff --cached --name-only --diff-filter=A | grep / | cut -d/ -f1 | sort -u); do
+  case " $ALLOWED " in
+    *" $dir "*) ;;
+    *) echo "pre-commit: '$dir/' is a new top-level folder. Put a new project in its own repository." >&2; fail=1 ;;
+  esac
+done
+if git ls-files -s | grep -q '^160000'; then
+  echo "pre-commit: a nested repository (gitlink) is staged. Keep separate projects in separate repositories." >&2; fail=1
+fi
+[ $fail -eq 0 ] || { echo "If this folder really belongs here, add it to ALLOWED in .githooks/pre-commit." >&2; exit 1; }
