@@ -1,5 +1,13 @@
 # THREE LINES AI HQ
 
+**A local multi-agent company operating system:** a CEO agent splits each request across Finance, HR, Legal, Documents and Operations agents, then merges their answers into one reply.
+
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-LangGraph-009688?logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-92%20backend%20%C2%B7%2021%20frontend-2ea44f)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey)
+
 نظام تشغيل شركة متعدد الوكلاء، يشتغل كامل على جهازك. الـ CEO يستلم الطلب ويقسّمه، ثم يوزّعه على خمسة وكلاء متخصصين: المالية، والموارد البشرية، والقانوني، والمستندات، والعمليات. وبعدها يدمج النتائج في جواب واحد يفرّق بين المعلومة الموثّقة والافتراض.
 
 | الخدمة | العنوان |
@@ -20,7 +28,7 @@
 ### الخطوة 1 (مرة وحدة): مفتاح الذكاء الاصطناعي
 بدون مفتاح، الواجهة كلها تشتغل لكن **الوكلاء ما يشتغلون**. النظام يرفض الطلب برسالة واضحة، وما يولّد أي رد وهمي.
 
-1. افتح الملف `ai-hq\.env` في محرر نصوص.
+1. افتح الملف `.env` (في مجلد المستودع) في محرر نصوص.
 2. عبّي واحد على الأقل من السطرين:
    ```
    ANTHROPIC_API_KEY=المفتاح
@@ -32,12 +40,24 @@
 لا تشارك ملف `.env` مع أحد، وهو مستثنى من git.
 
 ### الخطوة 2: التشغيل
-**الطريقة السهلة:** اضغط مرتين على `ai-hq\start-ai-hq.cmd`.
+**الطريقة السهلة على Windows:** اضغط مرتين على `start-ai-hq.cmd`.
 - يفتح نافذتين: الخادم (8000) والواجهة (3000)، ثم المتصفح بعد 10 ثواني.
 - إذا Docker مثبت وشغّال: يستخدم PostgreSQL.
 - إذا لا: يستخدم **SQLite التجريبي**، ويكتب هذا في النافذة.
 
-**الطريقة اليدوية (نافذتين PowerShell، من داخل مجلد `ai-hq`):**
+**على Mac (نافذتين Terminal، من مجلد المستودع):**
+
+النافذة الأولى، الخادم بدون Docker:
+```bash
+backend/.venv/bin/python scripts/dev_backend.py --sqlite
+```
+
+النافذة الثانية، الواجهة:
+```bash
+cd frontend && npm run dev
+```
+
+**الطريقة اليدوية على Windows (نافذتين PowerShell، من مجلد المستودع):**
 
 النافذة الأولى، الخادم بدون Docker:
 ```bash
@@ -72,7 +92,7 @@ docker compose stop
 ```
 
 ### تصفير البيانات التجريبية (يحذف كل شي نهائياً)
-قاعدة SQLite موجودة في `ai-hq\data\dev.sqlite3`. حذفها يمسح كل الحسابات والمحادثات والمستندات، وما فيه رجوع.
+قاعدة SQLite موجودة في `data/dev.sqlite3`. حذفها يمسح كل الحسابات والمحادثات والمستندات، وما فيه رجوع.
 
 ### تجهيز جهاز جديد (مرة وحدة)
 ```bash
@@ -80,6 +100,10 @@ python scripts/setup_env.py
 ```
 ```bash
 cd backend && python -m venv .venv && .venv\Scripts\python -m pip install -r requirements.txt
+```
+على Mac يحتاج Python 3.10 أو أحدث (مجرّب على 3.12):
+```bash
+cd backend && python3.12 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 ```
 ```bash
 cd frontend && npm install
@@ -89,11 +113,11 @@ cd frontend && npm install
 
 ## الاختبارات
 
-| الاختبار | الأمر (من `ai-hq`) | آخر نتيجة |
+| الاختبار | الأمر (من مجلد المستودع) | آخر نتيجة |
 |---|---|---|
-| الخادم كامل: الأمان، والتنسيق، والمستندات، وOdoo، والمزوّدين، والنموذج المحلي الحقيقي، وعقد الواجهة | `cd backend && .venv\Scripts\python -m pytest` | **78 نجحت** |
+| الخادم كامل: الأمان، والتنسيق، والمستندات، وOdoo، والمزوّدين، والنموذج المحلي الحقيقي، وعقد الواجهة | `cd backend && .venv\Scripts\python -m pytest` (على Mac: `.venv/bin/python`) | **92 نجحت، و3 تحتاج مفتاح API أو PostgreSQL** (2026-11-22 على Mac) |
 | عقد الواجهة مع الـ API: كل مسار تستدعيه الصفحات موجود، ويرجّع الحقول اللي تقراها | `cd backend && .venv\Scripts\python -m pytest tests/test_frontend_contract.py` | 10 نجحت، و43 مسار مغطى |
-| الواجهة: التنسيق، والرسم الشبكي، والتحديث بعد انقطاع الاتصال | `cd frontend && npm test` | **15 نجحت** |
+| الواجهة: التنسيق، والرسم الشبكي، والتحديث بعد انقطاع الاتصال | `cd frontend && npm test` | **21 نجحت** (2026-11-22) |
 | أنواع TypeScript | `cd frontend && npm run typecheck` | 0 أخطاء |
 | بناء نسخة الإنتاج | `cd frontend && npm run build` | 15 صفحة |
 | ثغرات المكتبات | `npm audit` و`pip-audit` | **0 ثغرات** |
@@ -183,3 +207,10 @@ cd frontend && npm install
 | الخادم | تقريباً 155 MB |
 | خادم الواجهة للتطوير | تقريباً 570 MB |
 | النموذج المحلي للبحث | تقريباً 1 GB، **وقت الاستخدام فقط**: عملية منفصلة تتوقف بعد 10 دقائق بدون استخدام |
+
+---
+
+## مشاريع ذات صلة
+
+- **[code-typing-trainer](https://github.com/yazeedmm55060-sudo/code-typing-trainer):** مدرّب كتابة الكود و Parts Desk. كان AI HQ مجلد داخله، وانفصل لمستودع لحاله في 2026-11-22 مع كامل تاريخه.
+- هذا المستودع لمشروع واحد. حارس `.githooks/pre-commit` يمنع إضافة مجلدات رئيسية جديدة، وتفعّله على أي نسخة جديدة بـ `git config core.hooksPath .githooks`.
